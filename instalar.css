@@ -1,0 +1,4 @@
+#instalar{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:16px;background:#0c2b42cc}
+#instalar>div{width:min(350px,100%);max-height:100%;overflow:auto;background:var(--papel);border:3.5px solid var(--tinta);border-radius:26px;padding:18px;text-align:center;box-shadow:0 7px 0 #1b2a4188,inset 0 0 0 4px #fff}
+#instalar img{border-radius:20px;border:2.5px solid var(--tinta)}#instalar h2{margin:8px 0 6px}#instalar ol{margin:8px 0 14px;padding-left:24px;text-align:left}#instalar li{margin:7px 0}#instalar li svg{width:22px;height:22px;vertical-align:-5px}
+#instalar button{display:block;width:100%;min-height:50px;margin-top:9px;border:3px solid var(--tinta);border-radius:15px;background:#fffdf6;font:400 19px/1 var(--titulo)}#instalar .si{background:var(--coral);color:#fff}#instalar small{display:block;margin-top:12px;font-size:14px;line-height:1.35}

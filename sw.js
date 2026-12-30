@@ -1,0 +1,10 @@
+// Guarda el juego entero en el móvil para que funcione sin internet. Lo rellena app.py: cada versión lleva su propio nombre
+const VERSION = "muelle-bravo-08f14b7309", ARCHIVOS = ["./", "arte/logo.webp", "arte/moneda.webp", "arte/piezas.webp", "arte/piezas2.webp", "arte/piezas3.webp", "arte/piezas4.webp", "arte/playa.webp", "arte/playa_med.webp", "arte/portada.webp", "arte/portada_cielo.webp", "arte/portada_piezas.webp", "arte/tablas.webp", "css/estilo.css", "iconos/icono-180.png", "iconos/icono-192.png", "iconos/icono-512.png", "iconos/icono-recorte.png", "instalar.css", "instalar.js", "js/adornos.js", "js/arte.js", "js/clima.js", "js/costas.js", "js/datos.js", "js/equipo.js", "js/escena.js", "js/fauna.js", "js/instrumentos.js", "js/interfaz.js", "js/mares.js", "js/objetos.js", "js/obras.js", "js/partida.js", "js/personajes.js", "js/piezas.js", "js/pincel.js", "js/portada.js", "js/portada_piezas.js", "js/progreso.js", "js/puerto.js", "js/puerto_vista.js", "js/sonido.js", "js/sorpresas.js", "js/tiburon.js", "manifest.webmanifest"], LETRAS = "muelle-bravo-letras";
+self.addEventListener("install", e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith("muelle-bravo-") && k !== VERSION && k !== LETRAS).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener("fetch", e => {
+  const u = new URL(e.request.url); if (e.request.method !== "GET") return;
+  if (u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com") { e.respondWith(caches.open(LETRAS).then(c => c.match(e.request, { ignoreVary: true }).then(r => r || fetch(e.request).then(n => { if (n.ok || n.type === "opaque") c.put(e.request, n.clone()); return n; })))); return; }
+  if (u.origin !== location.origin) return;
+  e.respondWith(caches.open(VERSION).then(c => c.match(e.request.mode === "navigate" ? "./" : e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
+});

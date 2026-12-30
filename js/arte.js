@@ -1,0 +1,40 @@
+"use strict";
+// Dibujos pintados. Carga las imágenes y las coloca. Si no llegan, el juego usa los dibujos hechos con código.
+MB.arte = (() => {
+  const A = { lista: false, img: {} }, R = MB.PIEZAS || {}, cad = new Map(); let c = null; MB.pincel.alCambiar.push(x => { c = x; });
+  const lienzo = (w, h) => { const k = document.createElement("canvas"); k.width = Math.max(1, Math.round(w)); k.height = Math.max(1, Math.round(h)); return k; };
+  const trae = n => new Promise((si, no) => { const i = new Image(); i.onload = () => { A.img[n] = i; A.avanza(PESO[n] || 1); si(); }; i.onerror = () => { if (i.otra) return no(); i.otra = 1; setTimeout(() => { i.src = `arte/${n}.webp?2`; }, 800); }; i.src = `arte/${n}.webp`; });
+  // Barra de carga: cada imagen cuenta por lo que pesa. Si una falla, se pide otra vez
+  const PESO = { piezas: 26, piezas2: 11, piezas3: 32, piezas4: 2, portada: 5, playa: 3, playa_med: 3, tablas: 2, tapa: 20 }; let hecho = 0; A.avanza = n => { hecho += n; const q = document.getElementById("carga"); if (q) q.style.width = Math.min(100, hecho) + "%"; };
+  A.espera = Promise.race([Promise.all(["piezas", "piezas2", "piezas3", "piezas4", "portada", "playa", "playa_med", "tablas"].map(trae)).then(() => { A.lista = true; if (A.tarde) A.tarde(); }), new Promise(s => setTimeout(s, 45000))]).catch(() => {});
+  // Cada pieza se guarda en varios tamaños y se usa el justo, para que en pequeño no haga ruido
+  function copias(n, osc) {
+    const k = osc ? n + "*" : n; let q = cad.get(k); if (q) return q; const [x, y, w, h, hoja] = R[n], a = lienzo(w, h), g = a.getContext("2d"); g.drawImage(A.img[hoja ? "piezas" + (hoja + 1) : "piezas"], x, y, w, h, 0, 0, w, h);
+    if (osc) { g.globalCompositeOperation = "source-atop"; g.fillStyle = "#0d153058"; g.fillRect(0, 0, w, h); }
+    q = [a]; while (q[q.length - 1].width > 26) { const u = q[q.length - 1], b = lienzo(u.width / 2, u.height / 2), z = b.getContext("2d"); z.imageSmoothingQuality = "high"; z.drawImage(u, 0, 0, b.width, b.height); q.push(b); } cad.set(k, q); return q;
+  }
+  function justa(q, w) { const m = c.getTransform(), real = w * Math.hypot(m.a, m.b); let n = 0; while (n + 1 < q.length && q[n + 1].width >= real * .94) n++; return q[n]; }
+  A.hoja = n => copias(n)[0]; // la pieza a su tamaño, para quien la deforma
+  A.mar = n => R[n + MB.mar().sufijo] ? n + MB.mar().sufijo : n; // la pieza propia de este mar, si la tiene
+  A.hay = n => A.lista && !!R[n]; A.alto = (n, w) => w * R[n][3] / R[n][2];
+  // pon: pieza n con ancho w; el punto (fx, fy) de la pieza cae en (x, y)
+  A.pon = (n, x, y, w, fx = .5, fy = .5, osc = false) => { const h = A.alto(n, w); c.drawImage(justa(copias(n, osc), w), x - w * fx, y - h * fy, w, h); return h; };
+  A.escala = (n, x, y, k, fx, fy, osc) => A.pon(n, x, y, R[n][2] * k, fx, fy, osc);
+  // trozo: solo una franja de la pieza (a0-a1 de su alto), estirada en la caja x, y, w, h
+  A.trozo = (n, a0, a1, x, y, w, h, osc = false) => { const i = justa(copias(n, osc), w); c.drawImage(i, 0, i.height * a0, i.width, i.height * (a1 - a0), x, y, w, h); };
+  // nada: la pieza se dobla como un pez que nada. La cola (izquierda) se mueve más que la cabeza.
+  // Las posturas se dibujan una vez y se guardan: en Safari, doblar cada pez en cada imagen costaba 18 ms
+  const FASES = 28, posturas = new WeakMap();
+  function postura(i, fuerza, f) {
+    let m = posturas.get(i); if (!m) posturas.set(i, m = new Map()); const k = fuerza * 1000 * FASES + f; let q = m.get(k); if (q) return q;
+    const w = i.width, h = i.height, aire = Math.ceil(h * fuerza) + 1, N = 14, onda = f / FASES * Math.PI * 2, d = u => Math.sin(onda + u * 3.4) * fuerza * h * Math.pow(1 - u, 1.6); q = lienzo(w, h + aire * 2); q.aire = aire; const g = q.getContext("2d");
+    for (let n = 0; n < N; n++) { const u = n / N, v = (n + 1) / N, a = d(u), sx = w * u, sw = Math.min(w - sx, w / N + 1.2); g.setTransform(1, (d(v) - a) / (w / N), 0, 1, sx, aire + a); g.drawImage(i, sx, 0, sw, h, 0, 0, sw, h); }
+    m.set(k, q); return q;
+  }
+  A.nada = (n, x, y, w, fx, fy, onda, fuerza) => {
+    const h = A.alto(n, w), i = justa(copias(n), w), v = onda / (Math.PI * 2), q = postura(i, fuerza, Math.floor((v - Math.floor(v)) * FASES) % FASES), e = h / i.height;
+    c.drawImage(q, x - w * fx, y - h * fy - q.aire * e, w, q.height * e);
+  };
+  MB.arteEn = (x, y, s, f, giro = 0) => { c.save(); c.translate(x, y); if (giro) c.rotate(giro); c.scale(s, s); f(); c.restore(); };
+  return A;
+})();
