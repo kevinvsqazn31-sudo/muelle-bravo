@@ -1,18 +1,28 @@
 "use strict";
 // Dibujos pintados. Carga las imágenes y las coloca. Si no llegan, el juego usa los dibujos hechos con código.
 MB.arte = (() => {
-  const A = { lista: false, img: {} }, R = MB.PIEZAS || {}, cad = new Map(); let c = null; MB.pincel.alCambiar.push(x => { c = x; });
+  const A = { lista: false, img: {} }, R = MB.PIEZAS || {}, cad = new Map(), tintas = new Map(); let c = null; MB.pincel.alCambiar.push(x => { c = x; });
   const lienzo = (w, h) => { const k = document.createElement("canvas"); k.width = Math.max(1, Math.round(w)); k.height = Math.max(1, Math.round(h)); return k; };
   const trae = n => new Promise((si, no) => { const i = new Image(); i.onload = () => { A.img[n] = i; A.avanza(PESO[n] || 1); si(); }; i.onerror = () => { if (i.otra) return no(); i.otra = 1; setTimeout(() => { i.src = `arte/${n}.webp?2`; }, 800); }; i.src = `arte/${n}.webp`; });
   // Barra de carga: cada imagen cuenta por lo que pesa. Si una falla, se pide otra vez
-  const PESO = { piezas: 26, piezas2: 11, piezas3: 32, piezas4: 2, portada: 5, playa: 3, playa_med: 3, tablas: 2, tapa: 20 }; let hecho = 0; A.avanza = n => { hecho += n; const q = document.getElementById("carga"); if (q) q.style.width = Math.min(100, hecho) + "%"; };
-  A.espera = Promise.race([Promise.all(["piezas", "piezas2", "piezas3", "piezas4", "portada", "playa", "playa_med", "tablas"].map(trae)).then(() => { A.lista = true; if (A.tarde) A.tarde(); }), new Promise(s => setTimeout(s, 45000))]).catch(() => {});
+  const PESO = { piezas: 26, piezas2: 11, piezas3: 32, piezas4: 2, piezas5: 5, piezas5z: 1, portada: 5, playa: 3, playa_med: 3, tablas: 2, tapa: 20 }; let hecho = 0; A.avanza = n => { hecho += n; const q = document.getElementById("carga"); if (q) q.style.width = Math.min(100, hecho) + "%"; };
+  A.espera = Promise.race([Promise.all(["piezas", "piezas2", "piezas3", "piezas4", "piezas5", "piezas5z", "portada", "playa", "playa_med", "tablas"].map(trae)).then(() => { A.lista = true; if (A.tarde) A.tarde(); }), new Promise(s => setTimeout(s, 45000))]).catch(() => {});
   // Cada pieza se guarda en varios tamaños y se usa el justo, para que en pequeño no haga ruido
   function copias(n, osc) {
-    const k = osc ? n + "*" : n; let q = cad.get(k); if (q) return q; const [x, y, w, h, hoja] = R[n], a = lienzo(w, h), g = a.getContext("2d"); g.drawImage(A.img[hoja ? "piezas" + (hoja + 1) : "piezas"], x, y, w, h, 0, 0, w, h);
+    const k = osc ? n + "*" : n; let q = cad.get(k); if (q) return q; const [x, y, w, h, hoja] = R[n], a = lienzo(w, h), g = a.getContext("2d"); if (tintas.has(n)) g.drawImage(tintas.get(n), 0, 0); else g.drawImage(A.img[hoja ? "piezas" + (hoja + 1) : "piezas"], x, y, w, h, 0, 0, w, h);
     if (osc) { g.globalCompositeOperation = "source-atop"; g.fillStyle = "#0d153058"; g.fillRect(0, 0, w, h); }
     q = [a]; while (q[q.length - 1].width > 26) { const u = q[q.length - 1], b = lienzo(u.width / 2, u.height / 2), z = b.getContext("2d"); z.imageSmoothingQuality = "high"; z.drawImage(u, 0, 0, b.width, b.height); q.push(b); } cad.set(k, q); return q;
   }
+  // tinte: la misma pieza con otros colores. pares = [[color de fábrica, color nuevo], ...], uno por zona del mapa (rojo, verde, azul)
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), lum = (r, g, b) => (r * .3 + g * .59 + b * .11) / 255;
+  A.tinte = (n, pares) => {
+    if (!R[n] || pares.every(([a, b]) => !a || a === b)) return n; const k = n + "|" + pares.map(q => q[1]).join(); if (R[k]) return k;
+    try {
+      const [x, y, w, h] = R[n], saca = i => { const q = lienzo(w, h), g = q.getContext("2d", { willReadFrequently: true }); g.drawImage(A.img[i], x, y, w, h, 0, 0, w, h); return [q, g, g.getImageData(0, 0, w, h)]; }, [o, g, D] = saca("piezas5"), Z = saca("piezas5z")[2].data, d = D.data;
+      pares.forEach(([de, a], z) => { if (!de || de === a) return; const L = lum(...hex(de)), C = hex(a); for (let i = 0; i < d.length; i += 4) { const m = Z[i + z] * Z[i + 3] / 65025; if (m < .02) continue; const t = lum(d[i], d[i + 1], d[i + 2]) / L; for (let j = 0; j < 3; j++) { const v = t < 1 ? C[j] * t : C[j] + (255 - C[j]) * Math.min(1, (t - 1) / (1 / L - 1)); d[i + j] += (v - d[i + j]) * m; } } });
+      g.putImageData(D, 0, 0); tintas.set(k, o); R[k] = R[n]; return k;
+    } catch { return n; } // si el navegador no deja leer la imagen, se queda con los colores de fábrica
+  };
   function justa(q, w) { const m = c.getTransform(), real = w * Math.hypot(m.a, m.b); let n = 0; while (n + 1 < q.length && q[n + 1].width >= real * .94) n++; return q[n]; }
   A.hoja = n => copias(n)[0]; // la pieza a su tamaño, para quien la deforma
   A.mar = n => R[n + MB.mar().sufijo] ? n + MB.mar().sufijo : n; // la pieza propia de este mar, si la tiene

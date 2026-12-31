@@ -42,11 +42,10 @@
     if (n === 4) { el(-1, T + 27, 6.6, 7.4, hg(-8, 6, "#7a4b08", "#fff3b0", "#a86d0f"), 0, 1.4); el(-1, T + 27, 4.4, 5.2, rg(-2, T + 25, 7, "#ff9aa4", "#d21f38", "#6d0a1a"), 0, .8); el(-2.4, T + 25, 1.4, 1.6, "#ffffffdd", 0, 0); [[33, 21, "#3b82d6"], [45, 24, "#2fae74"], [56, 29, "#3b82d6"]].forEach(([x, y, k]) => { el(x, y, 2.9, 2.5, k, 0, 1); el(x - .8, y - .8, .9, .8, "#ffffff", 0, 0); }); }
     shape(sil, null, 1.7, mezcla(B.sombra, "#0d0709", .45)); if (n > 0) shape(`M-27.4 ${T + 14} C-28.6 -10 -29.6 4 -28 18`, null, 1.3, "#ffffff66"); c.restore();
   }
-  const EJE = [.29, .3, .29, .29, .38, .345, .35, .3, .28, .3]; // dónde está la caña dentro de cada dibujo
   const PZ = n => MB.ORDEN[Math.max(0, Math.min(9, n))], VIEJO = n => Math.min(4, PZ(n)); // aspecto 0-9 -> dibujo; el código de reserva solo tiene cinco
   O.pieza = PZ;
   O.bota = (x, y, n, oscuro, vacia = false) => {
-    if (A.hay("bota0")) { const q = PZ(n); A.escala("bota" + q, x, y + (n ? 13 : 13.6), .0965, EJE[q], 1, oscuro); return; } n = VIEJO(n);
+    if (A.hay("bota0")) { const q = "bota" + PZ(n); c.save(); c.translate(x, y + 13); if (!vacia) { c.beginPath(); c.moveTo(-12, -28.6); c.quadraticCurveTo(0, -26.8, 12, -28.6); c.lineTo(24, 2); c.lineTo(-12, 2); c.clip(); } A.escala(q, 0, 0, .0965, ...MB.ROPA_ANCLA[q], oscuro); c.restore(); return; } n = PZ(n) % 2 ? 1 : 2; // sin imágenes, también son siempre de goma
     c.save(); c.translate(x, y);
     if (n === 4) { const w = Math.sin(p.reloj * 16) * (p.jug.anda ? .3 : .06); c.save(); c.translate(-5, -5); c.rotate(-w); hoja("ala", 24, 18, 28, 24, 8, () => { [[14, .95], [16.5, .62], [17, .3], [14.5, 0], [11, -.3]].forEach(([l, a], i) => { c.save(); c.rotate(a); shape(`M1 -2 Q${-l * .5} -5 ${-l} -1.4 Q${-l * .6} 2.6 1 2 Z`, hg(-l, 1, "#ffffff", "#f4efe0", "#cfc3a2"), .9); shape(`M0 0 Q${-l * .5} -1.4 ${-l * .86} -1`, null, .5, "#b9ab86"); c.restore(); }); el(0, 0, 2.2, 2.2, "#ffd34d", 0, .8); }); c.restore(); }
     hoja("bota" + n + (oscuro ? "o" : "") + (vacia ? "v" : ""), 11, 19, 32, 34, 9, () => { pintaBota(n, vacia); if (oscuro) { c.globalCompositeOperation = "source-atop"; c.fillStyle = "#0d153052"; c.fillRect(-11, -19, 32, 34); c.globalCompositeOperation = "source-over"; } });
@@ -124,24 +123,31 @@
   // Pescador pintado: es un muñeco de piezas (cuerpo, brazos en dos tramos, piernas y botas) que se mueven por separado
   const CENTRO = { clasico: .555, marinero: .525, tormenta: .525, capitan: .518, marea: .525, coral: .525, leyenda: .518 }, PIERNAS = { marea: "marinero", coral: "tormenta", leyenda: "capitan" }; // los trajes de regalo comparten pantalón
   function tramo(n, a0, a1, x0, y0, x1, y1, w, antes, despues, osc) { const L = Math.hypot(x1 - x0, y1 - y0); c.save(); c.translate(x0, y0); c.rotate(Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2); A.trozo(n, a0, a1, -w / 2, -antes, w, L + antes + despues, osc); c.restore(); }
-  function brazoPintado(n, sx, sy, hx, hy, doblez, osc) {
+  // Igual, pero con las puntas redondas (r0 arriba, r1 abajo), para que codos y rodillas no enseñen el corte
+  function tramoRedondo(n, a0, a1, x0, y0, x1, y1, w, antes, despues, r0, r1, osc) { const L = Math.hypot(x1 - x0, y1 - y0), h = L + antes + despues; c.save(); c.translate(x0, y0); c.rotate(Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2); c.beginPath(); c.roundRect(-w / 2, -antes, w, h, [r0, r0, r1, r1]); c.clip(); A.trozo(n, a0, a1, -w / 2, -antes, w, h, osc); c.restore(); }
+  function brazoPintado(n, sx, sy, hx, hy, doblez, osc, redondo) {
     const L1 = 14.5, L2 = 14.5; let dx = hx - sx, dy = hy - sy, d = Math.hypot(dx, dy) || .01; const m = Math.min(d, L1 + L2 - .4); dx *= m / d; dy *= m / d; hx = sx + dx; hy = sy + dy; d = m;
     const h = Math.sqrt(Math.max(0, L1 * L1 - d * d / 4)), ex = sx + dx / 2 - dy / d * h * doblez, ey = sy + dy / 2 + dx / d * h * doblez;
+    if (redondo) { c.fillStyle = "#1c0f14"; c.beginPath(); c.arc(ex, ey, 5.75, 0, 7); c.fill(); tramoRedondo(n, .4, 1, ex, ey, hx, hy, 11.6, 5.1, 3.6, 5.1, 0, osc); tramoRedondo(n, 0, .52, sx, sy, ex, ey, 11.8, 5, 5.1, 0, 5.1, osc); return [hx, hy]; }
     tramo(n, .42, 1, ex, ey, hx, hy, 11.6, 2.4, 3.6, osc); tramo(n, 0, .5, sx, sy, ex, ey, 11.8, 5, 2.6, osc); return [hx, hy];
   }
   function pescadorPintado(e, t) {
-    const run = e.anda, mz = e.mezcla ?? (run ? 1 : 0), ph = e.fase, tira = e.tira || 0, U = -11, bob = Math.abs(Math.cos(ph)) * 4.4 * mz + Math.sin(t * 2.5) * .8 * (1 - mz), lanza = e.gesto === "lanza" ? Math.min(1, e.gt / .42) : -1, T = e.traje;
+    const run = e.anda, mz = e.mezcla ?? (run ? 1 : 0), ph = e.fase, tira = e.tira || 0, U = -16, bob = Math.abs(Math.cos(ph)) * 4.4 * mz + Math.sin(t * 2.5) * .8 * (1 - mz), lanza = e.gesto === "lanza" ? Math.min(1, e.gt / .42) : -1, T = e.traje, Q = T === "clasico" && A.hay("cuerpo_templador") ? MB.ropa.piezas(e.ropa || MB.ropa.actual(), e.botas) : null; // el traje de siempre es la ropa que toca según el mar y el tiempo
     softShadow(e.x, e.y + 33, 27, 9, .45); c.save(); c.translate(e.x, e.y); c.scale(e.dir * (1 + (e.bote || 0) * .04), 1 - (e.bote || 0) * .04);
     let incl = (.06 + e.botas * .007) * mz; if (tira) incl = -.13 + Math.sin(t * 13) * .05; if (lanza >= 0) incl = lanza < .35 ? -.25 * lanza / .35 : -.25 + .5 * Math.min(1, (lanza - .35) / .3);
-    const brazo = l => { const s = Math.sin(ph + l * Math.PI + Math.PI) * mz, sx = l ? -17.5 : 15, sy = -12 + U; let hx, hy, q = 1;
-      if (lanza >= 0) { const k = lanza < .35 ? lanza / .35 : 1 - Math.min(1, (lanza - .35) / .22); hx = sx + 26 - k * 40; hy = sy - 6 - Math.sin(k * 3) * 18; q = -1; } else if (tira) { hx = sx + 23 + Math.sin(t * 13 + l * 3) * 6; hy = sy + 12; } else if (e.carga > 0) { hx = l ? 8 : 34; hy = 5 + U; } else { hx = sx + s * 15 + mz * 7; hy = sy + 26 - Math.abs(s) * 5 - mz * 6; q = mz ? 1 : -1; }
-      brazoPintado("brazo_" + T, sx, sy - bob, hx, hy - bob, q, !l); };
-    const pierna = (l, osc) => { const a = Math.sin(ph + l * Math.PI) * mz, sube = Math.max(0, Math.cos(ph + l * Math.PI)) * 9 * mz, abre = tira || lanza >= 0 ? (l ? 5 : -6) : 0, hx = l ? 6 : -7, fx = hx + a * 18 + abre, fy = 33 - sube;
-      tramo("pierna_" + (PIERNAS[T] || T), .3, 1, hx, 1 + U - bob, fx, fy - 21, 14.5, 3, 3, osc); c.save(); c.translate(fx, fy); c.rotate(a * -.22 * mz); O.bota(0, -13, e.botas, osc); c.restore(); };
+    const brazo = l => { const s = Math.sin(ph + l * Math.PI + Math.PI) * mz, sx = l ? -16 : 14, sy = -10 + U; let hx, hy, q = 1;
+      if (lanza >= 0) { const k = lanza < .35 ? lanza / .35 : 1 - Math.min(1, (lanza - .35) / .22); hx = sx + 26 - k * 40; hy = sy - 6 - Math.sin(k * 3) * 18; q = -1; } else if (tira) { hx = sx + 23 + Math.sin(t * 13 + l * 3) * 6; hy = sy + 12; } else if (e.carga > 0) { hx = l ? 8 : 34; hy = 8 + U; } else { hx = sx + s * 15 + mz * 7; hy = sy + 26 - Math.abs(s) * 5 - mz * 6; q = mz ? 1 : -1; }
+      brazoPintado(Q ? Q.brazo : "brazo_" + T, sx, sy - bob, hx, hy - bob, q, !l, !!Q); };
+    // Pierna con rodilla: el muslo entra en la caña y la bota gira con la espinilla. La bota sube con la espinilla y pisa plana
+    const pierna = (l, osc) => {
+      const s = Math.sin(ph + l * Math.PI) * mz, aire = Math.pow(Math.max(0, Math.cos(ph + l * Math.PI)), .8) * mz, abre = tira || lanza >= 0 ? (l ? 5 : -6) : 0, hx = l ? 6.6 : -7, hy = 6 + U - bob, fx = hx + s * 17 + abre - aire * 3, fy = 33 - aire * 13, ty = fy - 6, L1 = 18.55;
+      const cx = hx + 3.4 * mz, dx = fx - cx, dy = ty - hy, d = Math.hypot(dx, dy), h = Math.sqrt(Math.max(0, L1 * L1 - d * d / 4)), kx = cx + dx / 2 + dy / d * h, ky = hy + dy / 2 - dx / d * h, giro = Math.atan2(kx - fx, ty - ky) * (.3 + aire * .62), n = Q ? Q.pierna : "pierna_" + (PIERNAS[T] || T) + (A.hay("pierna_marineror") ? "r" : ""), alto = 17.5;
+      const bx = fx + Math.sin(giro) * alto, by = fy - 4 - Math.cos(giro) * alto; tramoRedondo(n, .1, .97, cx, hy, bx + .5, by, 14.4, 3, 2.4, 0, 4, osc);
+      c.save(); c.translate(fx, fy - 4); c.rotate(giro); c.translate(0, 4); c.scale(.8, .8); c.translate(0, -4); O.bota(0, -9, e.botas, osc); if (Q && Q.forro) A.escala("bota_forror", 0, 4, .0965, ...MB.ROPA_ANCLA.bota_forror, osc); c.restore(); };
     c.save(); c.translate(3 * mz, 0); c.rotate(incl); brazo(0); c.restore(); pierna(0, true); pierna(1, false);
     c.rotate(incl); c.translate(3 * mz, 0); const res = p.suave ? 0 : Math.sin(t * 2.5) * .008 * (1 - mz);
-    c.save(); c.translate(0, 13 + U - bob); c.scale(1 - res, 1 + res); A.escala("cuerpo_" + T, 0, 0, .222, CENTRO[T], 1); c.restore();
-    if (e.carga > 0) { const v = p.suave ? 0 : (e.vuelco || 0) * e.dir, q = 1 + (e.bote || 0) * .07; c.save(); c.translate(27, 5 + U - bob); c.rotate(v); c.scale(q, 2 - q); O.bandeja(0, -2, e.bandeja, e.carga, 5, p.bandeja, v); c.restore(); } brazo(1); c.restore();
+    c.save(); c.translate(0, 13 + U - bob); c.scale(1 - res, 1 + res); if (Q) A.escala(Q.cuerpo, 0, 0, .205, ...Q.cuerpoA); else A.escala("cuerpo_" + T, 0, 0, .205, CENTRO[T], 1); c.restore();
+    if (e.carga > 0) { const v = p.suave ? 0 : (e.vuelco || 0) * e.dir, q = 1 + (e.bote || 0) * .07; c.save(); c.translate(27, 8 + U - bob); c.rotate(v); c.scale(q, 2 - q); O.bandeja(0, -2, e.bandeja, e.carga, 5, p.bandeja, v); c.restore(); } brazo(1); c.restore();
   }
   O.pescador = (e, t) => {
     if (A.hay("cuerpo_clasico")) { pescadorPintado(e, t); return; }
@@ -168,7 +174,7 @@
 
   // ---- Icono de cada mejora para la tienda y los carteles (cabe en 56 x 44)
   O.icono = (k, n, t = 0) => {
-    if (k === "botas") { c.save(); c.scale(1.12, 1.12); O.bota(-9, -4, n, true, true); O.bota(3, 0, n, false, true); c.restore(); }
+    if (k === "botas") { c.save(); c.scale(.86, .86); O.bota(-12, 2, n, true, true); O.bota(4, 4, n, false, true); c.restore(); }
     else if (k === "red") O.red(0, 0, 20, n, { plano: .8 }); else if (k === "bandeja") { c.save(); c.scale(1.05, 1.05); if (A.lista) O.bandeja(0, 5, n, 1 + (n >> 1), 9, [n > 3 ? 1 : 0, 1, n > 1 ? 1 : 0, 0]); else O.bandeja(0, 6, n, 3 + n); c.restore(); }
     else if (MB.ANIMALES[k]) O.animal(k, n, "quieto", 0, 21, .19, t);
     else if (A.hay("nico0")) A.trozo("nico" + n, 0, .47, -20, -23, 40, 43);

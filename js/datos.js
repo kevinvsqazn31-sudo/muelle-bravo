@@ -25,8 +25,8 @@ MB.MEJORAS = {
     raciones: va(6, 40), paso: va(.07, .03, 4), balanceo: va(1, .12, 3),
     datos: n => { const m = MB.MEJORAS.bandeja; return [["Raciones que llevas", m.raciones(n), 40, ""], ["Raciones por segundo", Math.round(1 / m.paso(n)), 33, ""], ["Equilibrio", Math.round(100 - m.balanceo(n) * 80), 91, " %"]]; } },
   botas: { etiqueta: "BOTAS", x: 360, y: 360, precio: 1,
-    niveles: ["Botas viejas", "Botas de goma", "Botas marineras", "Botas de carrera", "Botas de capitán", "Botas doradas", "Botas de tiburón", "Botas esmeralda", "Botas de tormenta", "Botas del rey del mar"],
-    notas: ["Cuero gastado. Se ve el dedo.", "Goma brillante, con hebilla.", "Forro azul, ancla y suela blanca.", "Tela ligera y suela que rebota.", "Cuero rojo y hebillas de latón.", "Oro grabado, joyas y alas.", "Con aleta y dientes en la suela.", "Olas bordadas en plata.", "La suela echa chispas azules.", "Turquesa, oro y alas."],
+    niveles: ["Botas viejas", "Botas de goma", "Botas marineras", "Botas rápidas", "Botas de capitán", "Botas doradas", "Botas de tiburón", "Botas esmeralda", "Botas de tormenta", "Botas del rey del mar"],
+    notas: ["Goma gastada, con un parche.", "Goma brillante, con hebilla.", "Blancas, con rayas azules.", "Goma ligera, con rayas blancas.", "Goma granate y hebillas de latón.", "Goma dorada, con olas.", "Con dientes en la suela.", "Olas de plata sobre verde.", "Un rayo azul y suela amarilla.", "Turquesa, con escamas y oro."],
     velocidad: va(240, 490), zancada: va(92, 165), // píxeles por ciclo de dos pasos
     peso: va(.2, 0, 3), // cuánto frena la bandeja llena
     datos: n => { const m = MB.MEJORAS.botas, v = m.velocidad(n) / 60; return [["Velocidad", +v.toFixed(1), 8.2, " m/s"], ["Con la bandeja llena", +(v * (1 - m.peso(n))).toFixed(1), 8.2, " m/s"]]; } },
