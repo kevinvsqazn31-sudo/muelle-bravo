@@ -6,7 +6,7 @@
   // Ficha de cada especie, en el mismo orden que los peces de datos.js. "suele" y "max" en centímetros. Fuentes: FishBase y Florida Museum.
   MB.MARES.caribe.fichas = [
     { suele: 40, max: 86, casa: "Arrecifes de coral, casi siempre entre 10 y 70 metros de hondo.", mas: "Desde el este de Estados Unidos hasta Brasil." },
-    { suele: 35, max: 46, casa: "Arrecifes, manglares y praderas marinas, a menos de 30 metros.", mas: "Desde Carolina del Sur, en Estados Unidos, hasta Brasil." },
+    { suele: 25, max: 46, casa: "Arrecifes, manglares y praderas marinas, a menos de 30 metros.", mas: "Desde Florida, en Estados Unidos, hasta Brasil." },
     { suele: 25, max: 60, casa: "Cerca de arrecifes y en fondos de arena con plantas.", mas: "Desde Carolina del Norte, en Estados Unidos, hasta Brasil." },
     { suele: 100, max: 210, casa: "En mar abierto. Le gusta nadar junto a cosas que flotan.", mas: "En los mares cálidos de todo el mundo." }
   ];
@@ -125,7 +125,7 @@
     islasDeOtros: "En Corea lo llaman Mar del Este. Sajalín, la isla larga del norte, es de Rusia."
   });
   MB.MARES.bering.fichas = [
-    { suele: 58, max: 84, casa: "Nace en ríos y lagos. Crece en el mar, hasta 250 metros de hondo.", mas: "En el norte del Pacífico, desde Japón hasta California." },
+    { suele: 45, max: 84, casa: "Nace en ríos y lagos. Crece en el mar, hasta 250 metros de hondo.", mas: "En el norte del Pacífico, desde Japón hasta California." },
     { max: 91, casa: "En aguas frías, entre 30 y 590 metros.", mas: "En el norte del Pacífico, desde el mar de Japón hasta California." },
     { suele: 80, max: 120, casa: "Muy hondo, sobre barro, entre 175 y 1.450 metros.", mas: "Desde Japón y el mar de Bering hasta México." },
     { max: 258, casa: "En el fondo, hasta 1.200 metros.", mas: "En el norte del Pacífico, desde Japón hasta México." }
@@ -153,7 +153,7 @@
   MB.MARES.norte.fichas = [
     { suele: 30, max: 45, casa: "En mar abierto, hasta 200 metros. De noche sube a la superficie.", mas: "En el norte del Atlántico, a los dos lados." },
     { suele: 40, max: 100, casa: "Tumbada en la arena o el barro, casi siempre entre 10 y 50 metros.", mas: "Desde el mar Blanco y Noruega hasta Marruecos." },
-    { suele: 30, max: 60, casa: "En mar abierto, hasta 200 metros. Nada muy deprisa y en grupo.", mas: "En el norte del Atlántico y en el Mediterráneo." },
+    { suele: 30, max: 60, casa: "En mar abierto, hasta 200 metros. Nada en grupos grandes.", mas: "En el norte del Atlántico y en el Mediterráneo." },
     { suele: 106, max: 200, casa: "Entre rocas y barcos hundidos, casi siempre entre 100 y 400 metros.", mas: "Desde el mar de Barents e Islandia hasta Marruecos." }
   ];
   Object.assign(MB.MARES.norte, {

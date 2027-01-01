@@ -7,7 +7,7 @@
   const p = MB.p = {
     modo: "inicio", dia: 1, tiempo: DIA, ventas: 0, meta: 130, banco: 0, enfados: 0, reloj: 0, pausa: 0, temblor: 0,
     juego: "normal", seg: 0, eterno: false, regla: "", jefe: null, aves: [], ola: { espera: 12 }, animales: [], equipo: ["gato"], xp: 0, subidas: [], cofres: 0, paraCofre: 0, misiones: null, records: { sinfin: 0, aves: 0, torneo: 0 }, retoHecho: "", espantadas: 0, resumen: null,
-    coleccion: { raros: {}, aves: {}, jefes: {}, cobradas: {} }, rarosNuevos: [], barriles: [], barrilT: 9, efectos: {}, clima: "sol", vencidos: 0, leccion: -1, visto: {}, cuentas: {}, medallas: {}, adornos: {}, porVer: { peces: [], raros: [], medallas: [] },
+    coleccion: { raros: {}, aves: {}, jefes: {}, cobradas: {} }, rarosNuevos: [], barriles: [], barrilT: 9, efectos: {}, clima: "sol", vencidos: 0, leccion: -1, visto: {}, sabe: {}, cuentas: {}, medallas: {}, adornos: {}, porVer: { peces: [], raros: [], medallas: [] },
     coronas: [], nuevas: [], mejoras: MB.SIN_MEJORAS(), traje: "clasico", trajes: ["clasico"], ayudanteOn: true, suave: false,
     jug: { x: 170, y: 440, dir: 1, anda: false, fase: 0, carga: 0, gesto: "", gt: 0 },
     mar: "caribe", obras: Object.fromEntries(Object.keys(MB.MARES).map(k => [k, 0])), albumes: Object.fromEntries(Object.keys(MB.MARES).map(k => [k, [0, 0, 0, 0]])), tibs: [], reto: null, puntos: 0, racha: 0, total: 0, record: 0,
@@ -36,7 +36,7 @@
   const CLAVE = "muelle_bravo_save_v2";
   const leer = t => { try { const d = JSON.parse(t || "null"); return d && typeof d === "object" && Number.isFinite(d.dia) && d.v <= 4 ? d : null; } catch (e) { return null; } }; // si está rota, se usa la copia
   // Todo lo que se guarda. En las pruebas y los retos se guarda la partida de verdad, que espera en MB.ensayo
-  const PERSISTE = ["dia", "banco", "albumes", "mar", "obras", "total", "record", "mejoras", "xp", "equipo", "cofres", "paraCofre", "misiones", "records", "retoHecho", "coleccion", "cuentas", "medallas", "adornos", "visto"];
+  const PERSISTE = ["dia", "banco", "albumes", "mar", "obras", "total", "record", "mejoras", "xp", "equipo", "cofres", "paraCofre", "misiones", "records", "retoHecho", "coleccion", "cuentas", "medallas", "adornos", "visto", "sabe"];
   MB.foto = () => JSON.parse(JSON.stringify(Object.fromEntries(PERSISTE.map(k => [k, p[k]]))));
   let cargado = false; // hasta que no se lee la partida no se guarda nada: si no, salir mientras carga la borraría
   MB.guardar = () => { if (!cargado) return; try { const previa = localStorage.getItem(CLAVE); if (leer(previa)) localStorage.setItem(CLAVE + "_copia", previa); const q = MB.ensayo || p, d = Object.fromEntries(PERSISTE.map(k => [k, q[k]])); localStorage.setItem(CLAVE, JSON.stringify({ v: 4, ...d, banco: q.banco + (MB.ensayo ? 0 : p.caja), traje: MB.probando ? "clasico" : p.traje, trajes: p.trajes, ayudanteOn: p.ayudanteOn, suave: p.suave, musica: MB.sonido.ajustes.musica, efectos: MB.sonido.ajustes.efectos })); } catch (e) {} };
@@ -54,7 +54,7 @@
         p.equipo = (Array.isArray(nuevo.equipo) ? nuevo.equipo : []).filter((k, i, l) => MB.ANIMALES[k] && p.mejoras[k] > 0 && l.indexOf(k) === i).slice(0, 3); if (!p.equipo.length) p.equipo = ["gato"];
         const mi = nuevo.misiones; p.adornos = {}; for (const k in MB.ADORNOS) { const q = nuevo.adornos && nuevo.adornos[k]; if (q === 1 || q === 2) p.adornos[k] = q; } p.misiones = mi && Array.isArray(mi.lista) && mi.lista.every(m => m && MB.MISIONES[m.id] && Number.isFinite(m.meta) && Number.isFinite(m.van)) ? mi : null; for (const k in p.records) p.records[k] = Math.max(0, num(nuevo.records && nuevo.records[k], 0));
         for (const k in p.coleccion) { p.coleccion[k] = {}; const c = nuevo.coleccion && nuevo.coleccion[k]; if (c && typeof c === "object") for (const q in c) if (Number.isFinite(c[q]) && c[q] > 0) p.coleccion[k][q] = c[q]; }
-        for (const [k, tope] of [["cuentas", 1e12], ["medallas", 3], ["visto", 1e6]]) { p[k] = {}; const c = nuevo[k]; if (c && typeof c === "object") for (const q in c) if (Number.isFinite(c[q]) && c[q] > 0 && (k !== "medallas" || MB.LOGROS[q])) p[k][q] = Math.min(tope, c[q]); } if (!nuevo.cuentas) p.sembrar = true; if (p.dia > 1 || p.xp > 0) p.visto.leccion = 1;
+        for (const [k, tope] of [["cuentas", 1e12], ["medallas", 3], ["visto", 1e6], ["sabe", 1]]) { p[k] = {}; const c = nuevo[k]; if (c && typeof c === "object") for (const q in c) if (Number.isFinite(c[q]) && c[q] > 0 && (k !== "medallas" || MB.LOGROS[q])) p[k][q] = Math.min(tope, c[q]); } if (!nuevo.cuentas) p.sembrar = true; if (p.dia > 1 || p.xp > 0) p.visto.leccion = 1;
         p.trajes = ["clasico", ...(Array.isArray(nuevo.trajes) ? nuevo.trajes.filter(t => t !== "clasico" && MB.TRAJES[t]) : [])]; for (const k in MB.TRAJES) if (MB.TRAJES[k].nivel <= MB.nivelDe(p.xp).n && !p.trajes.includes(k)) p.trajes.push(k);
         p.traje = p.trajes.includes(nuevo.traje) ? nuevo.traje : "clasico"; const al = nuevo.albumes || { caribe: nuevo.album }, ob = nuevo.obras || { caribe: p.dia - 1 }; // las partidas de antes estrenan su muelle según los días ganados
         for (const k in MB.MARES) { p.albumes[k] = [0, 0, 0, 0].map((_, i) => Array.isArray(al[k]) ? Math.max(0, num(al[k][i], 0)) : 0); p.obras[k] = Math.max(0, Math.floor(num(ob[k], 0))); }
@@ -74,6 +74,8 @@
   const texto = MB.texto = (x, y, t, color = "#fff", tam = 17) => {
     x = clamp(x, p.puerto ? MB.GRAN.x0 + 100 : 100, p.puerto ? MB.GRAN.x1 - 100 : W - 100); const an = q => String(q.t).length * q.tam * .29, yo = { t, tam }, choca = y => p.textos.some(o => o.vida > .45 && Math.abs(o.x - x) < an(o) + an(yo) && Math.abs(o.y - y) < (o.tam + tam) * .52);
     let q = y; for (let i = 1; i < 13 && choca(q); i++) q = y + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * tam * .62; if (q < MB.techo) q = Math.max(y, MB.techo); p.textos.push({ x, y: q, t, color, tam, vida: 1.4, max: 1.4 });
+    // Como mucho cuatro avisos a la vez: se va antes el más pequeño y más viejo, para que se lea lo importante
+    const sobran = p.textos.slice(0, -1).filter(o => !o.fijo && o.vida > .3).sort((a, b) => a.tam - b.tam || a.vida - b.vida); for (let i = 0; i < sobran.length - 3; i++) sobran[i].vida = .3;
   };
   function chispas(x, y, color, n, o = {}) {
     if (p.suave) n = Math.ceil(n / 3);
@@ -267,7 +269,7 @@
     p.temblor = Math.max(0, p.temblor - dt * 1.9); p.brinco = Math.max(0, (p.brinco || 0) - dt * 3); for (const k in p.saltos) p.saltos[k] = Math.max(0, p.saltos[k] - dt * 4.5);
     p.jug.bote = Math.max(0, (p.jug.bote || 0) - dt * 7); p.ondas = p.ondas.filter(o => (o.t += dt / o.d) < 1); p.coronas = p.coronas.filter(o => (o.t += dt / .75) < 1);
     p.particulas = p.particulas.filter(a => { a.vida -= dt; a.x += a.vx * dt; a.y += a.vy * dt; a.vy += a.g * dt; a.giro += dt * 5; if (a.tipo === "pluma") a.vx *= 1 - dt * 2; return a.vida > 0; });
-    p.textos = p.textos.filter(a => { a.vida -= dt; if (!a.fijo) a.y -= 26 * dt; return a.vida > 0; });
+    p.textos = p.textos.filter(a => { a.vida -= dt; if (!a.fijo) a.y = Math.max(Math.min(a.y, MB.techo), a.y - 26 * dt); return a.vida > 0; });
   };
   MB.actualizar = dt => {
     if (p.modo !== "juega") return;

@@ -39,7 +39,7 @@
 
   // ---- Medallas: miran cuentas que nunca bajan. Se dan solas al llegar
   const suma = o => Object.values(o).reduce((a, b) => a + b, 0), C = k => p.cuentas[k] || 0;
-  MB.valorLogro = k => ({ nivel: () => MB.nivel(), taller: () => suma(p.mejoras) - 3, raros: () => Object.keys(p.coleccion.raros).length, record: () => p.record, aguante: () => Math.floor(p.records.sinfin), mesa: () => p.records.aves, torneo: () => p.records.torneo, muelle: () => suma(p.obras) }[k] || (() => C(k)))();
+  MB.valorLogro = k => ({ nivel: () => MB.nivel(), taller: () => suma(p.mejoras) - 3, raros: () => Object.keys(p.coleccion.raros).length, record: () => p.record, aguante: () => Math.floor(p.records.sinfin), mesa: () => p.records.aves, torneo: () => p.records.torneo, muelle: () => suma(p.obras), sabe: () => suma(p.sabe) }[k] || (() => C(k)))();
   MB.siembraCuentas = () => { const c = p.cuentas; c.peces = c.peces || Object.values(p.albumes).flat().reduce((a, b) => a + b, 0); c.aves = c.aves || suma(p.coleccion.aves); c.jefes = c.jefes || suma(p.coleccion.jefes); }; // para quien ya jugaba
   MB.miraLogros = () => {
     if (MB.ensayo) return; for (const k in MB.LOGROS) { const L = MB.LOGROS[k], v = MB.valorLogro(k); let n = p.medallas[k] || 0;

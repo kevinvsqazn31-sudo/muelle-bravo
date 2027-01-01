@@ -128,7 +128,7 @@ MB.MARES = {
     { nombre: "Draco rayado", pide: "Draco", corto: "DRACO", ciencia: "Champsocephalus gunnari", info: "Casi transparente, con rayas oscuras y el morro largo.", precio: 25, raciones: 1, color: "#7f93b4", claro: "#edf3fc" },
     { nombre: "Nototenia jaspeada", pide: "Nototenia", corto: "NOTOTENIA", ciencia: "Notothenia rossii", info: "Amarilla y marrón, con dibujos como los del mármol.", precio: 26, raciones: 1, color: "#a8862e", claro: "#f8edc6" },
     { nombre: "Austrobacalao esmeralda", pide: "Esmeralda", corto: "ESMERALDA", ciencia: "Trematomus bernacchii", info: "Rosa y verde, con manchas oscuras. Vive bajo el hielo.", precio: 27, raciones: 1, color: "#3f9a78", claro: "#fbdfe0" },
-    { nombre: "Austromerluza", pide: "Merluza", corto: "AUSTROMERLUZA", ciencia: "Dissostichus mawsoni", info: "El pez más grande de la Antártida entre los que se pescan. Es raro: da 3 raciones.", precio: 41, raciones: 3, color: "#5b5a70", claro: "#e4e3ee" }] }
+    { nombre: "Austromerluza", pide: "Merluza", corto: "AUSTROMERLUZA", ciencia: "Dissostichus mawsoni", info: "Enorme: puede pesar 80 kilos. Es raro: da 3 raciones.", precio: 41, raciones: 3, color: "#5b5a70", claro: "#e4e3ee" }] }
 };
 MB.enMar = (clave, f) => { const a = MB.marVista; MB.marVista = clave; try { return f(); } finally { MB.marVista = a; } }; // para dibujar cosas de otro mar sin irse de este
 MB.mar = () => MB.MARES[MB.marVista || (MB.p && MB.p.mar) || "caribe"];
@@ -222,7 +222,7 @@ MB.ADORNOS = {
 // ---- El tiempo que hace: cambia el aspecto del día y una regla pequeña
 MB.CLIMAS = {
   sol: { nombre: "Sol", frase: "" },
-  lluvia: { nombre: "Lluvia", frase: "Con la lluvia salen más peces grandes.", oro: .15 },
+  lluvia: { nombre: "Lluvia", frase: "Con la lluvia salen más peces grandes.", oro: .15, lluvia: true },
   viento: { nombre: "Viento", frase: "El viento empuja la red. Puntos ×1,5.", puntos: 1.5, empuja: 18 },
   noche: { nombre: "Noche de luna", frase: "De noche salen más peces raros.", raro: 2.2 },
   niebla: { nombre: "Niebla", frase: "Cuesta ver al tiburón. Puntos ×1,5.", puntos: 1.5 },
@@ -240,7 +240,8 @@ MB.LOGROS = {
   barriles: { nombre: "¿Qué habrá dentro?", que: "Barriles pescados", metas: [5, 80, 400] }, raros: { nombre: "Ojo de experto", que: "Peces raros distintos", metas: [1, 4, 8] },
   aguante: { nombre: "Aguante", que: "Segundos en Sin fin", metas: [60, 180, 300] }, mesa: { nombre: "Mesa a salvo", que: "Aves en Ataque de aves", metas: [15, 40, 80] },
   record: { nombre: "Gran marca", que: "Puntos en un día", metas: [10000, 60000, 150000] }, taller: { nombre: "Todo a punto", que: "Niveles de mejoras", metas: [50, 300, 700] },
-  misiones: { nombre: "Palabra cumplida", que: "Misiones hechas", metas: [3, 45, 200] }, nivel: { nombre: "Camino al cien", que: "Tu nivel", metas: [10, 40, 100] }
+  misiones: { nombre: "Palabra cumplida", que: "Misiones hechas", metas: [3, 45, 200] }, nivel: { nombre: "Camino al cien", que: "Tu nivel", metas: [10, 40, 100] },
+  sabe: { nombre: "Sabio del mar", que: "Peces que ya conoces", metas: [4, 30, 80] }
 };
 MB.RETOS_DIARIOS = [
   { clave: "red", nombre: "Red pequeña", nota: "Tu red es más estrecha. ¡Apunta bien!" },
@@ -263,18 +264,18 @@ MB.CADA_COFRE = 3; // días ganados para un cofre
 MB.MARES.caribe.raros = [
   { nombre: "Isabelita reina", ciencia: "Holacanthus ciliaris", talla: "Llega a 45 cm", info: "Vive cerca de los arrecifes de coral. Lleva una mancha azul en la frente, como una corona." },
   { nombre: "Loro verde", ciencia: "Sparisoma viride", talla: "Llega a 64 cm", info: "Come algas y muerde el coral. Las hembras pueden cambiar a macho." },
-  { nombre: "Pez león", ciencia: "Pterois volitans", talla: "Llega a 38 cm", info: "No es de aquí: vino de los océanos Índico y Pacífico y hace daño al arrecife. Tiene 18 espinas con veneno. ¡No se toca!" },
+  { nombre: "Pez león", ciencia: "Pterois volitans", talla: "Llega a 46 cm", info: "No es de aquí: vino de los océanos Índico y Pacífico y hace daño al arrecife. Sus espinas tienen veneno. ¡No se toca!" },
   { nombre: "Pez vela", ciencia: "Istiophorus albicans", talla: "Llega a 3,1 m", info: "Tiene una aleta enorme en el lomo, como la vela de un barco." }];
 MB.MARES.mediterraneo.raros = [
-  { nombre: "Mero", ciencia: "Epinephelus marginatus", talla: "Suele medir 90 cm", info: "Nace hembra y muchos se vuelven machos al crecer. Quedan pocos: hay que cuidarlo." },
+  { nombre: "Mero", ciencia: "Epinephelus marginatus", talla: "Llega a 1,5 m", info: "Nace hembra y muchos se vuelven machos al crecer. Es una especie vulnerable: hay que cuidarla." },
   { nombre: "Pez espada", ciencia: "Xiphias gladius", talla: "Suele medir 3 m", info: "Usa la espada contra calamares y otros animales que caza." },
-  { nombre: "Pez luna", ciencia: "Mola mola", talla: "Llega a 3,3 m", info: "Es de los peces más pesados del mundo: hasta 2.300 kilos. Come medusas y otros animales." },
+  { nombre: "Pez luna", ciencia: "Mola mola", talla: "Llega a 3,3 m", info: "Es de los peces más pesados del mundo: hasta 1.300 kilos. Come medusas y otros animales." },
   { nombre: "Caballito de mar", ciencia: "Hippocampus guttulatus", talla: "Llega a 21 cm", info: "Vive entre las plantas del mar. El papá lleva los huevos en una bolsa hasta que nacen." }];
 MB.MARES.rojo.raros = [
   { nombre: "Pez fuego", ciencia: "Pterois miles", talla: "Llega a 43 cm", info: "Este sí vive aquí: es su casa. Sus espinas tienen veneno. ¡No se toca!" },
   { nombre: "Pez napoleón", ciencia: "Cheilinus undulatus", talla: "Llega a 2,3 m", info: "Tiene un bulto en la frente. Está en peligro: se devuelve siempre al mar." },
   { nombre: "Pez mariposa", ciencia: "Chaetodon semilarvatus", talla: "Llega a 23 cm", info: "Solo vive en el Mar Rojo y en el golfo de Adén. Muchas veces nada en pareja." },
-  { nombre: "Raya de puntos azules", ciencia: "Taeniura lymma", talla: "Llega a 35 cm de ancho", info: "Descansa en la arena, junto al coral. El azul avisa: su cola tiene un aguijón." }];
+  { nombre: "Raya de puntos azules", ciencia: "Taeniura lymma", talla: "Llega a 35 cm de ancho", info: "Vive junto al coral y se esconde en cuevas. El azul avisa: su cola tiene un aguijón." }];
 MB.MARES.arabigo.raros = [
   { nombre: "Cirujano azul claro", ciencia: "Acanthurus leucosternon", talla: "Llega a 54 cm", info: "Azul claro con la cara negra. Vive en el arrecife y tiene una espina afilada junto a la cola." },
   { nombre: "Ángel emperador", ciencia: "Pomacanthus imperator", talla: "Llega a 40 cm", info: "De joven tiene círculos blancos y azules. De mayor cambia a rayas amarillas." },
@@ -284,7 +285,7 @@ MB.MARES.coral.raros = [
   { nombre: "Pez payaso", ciencia: "Amphiprion percula", talla: "Llega a 11 cm", info: "Vive entre los brazos de una anémona, que lo protege." },
   { nombre: "Cirujano azul", ciencia: "Paracanthurus hepatus", talla: "Llega a 31 cm", info: "Azul muy vivo con la cola amarilla. Se esconde entre las ramas del coral." },
   { nombre: "Pez mandarín", ciencia: "Synchiropus splendidus", talla: "Llega a 7 cm", info: "Muy pequeño y con dibujos de muchos colores. Sale al caer la tarde." },
-  { nombre: "Manta de arrecife", ciencia: "Mobula alfredi", talla: "Llega a 4,5 m de ancho", info: "Parece volar bajo el agua. Quedan pocas: se devuelve siempre al mar." }];
+  { nombre: "Manta de arrecife", ciencia: "Mobula alfredi", talla: "Llega a 4,5 m de ancho", info: "Parece volar bajo el agua. Es una especie vulnerable: se devuelve siempre al mar." }];
 MB.MARES.japon.raros = [
   { nombre: "Pez globo tigre", ciencia: "Takifugu rubripes", talla: "Llega a 80 cm", info: "Se hincha cuando se asusta. Tiene un veneno muy fuerte. ¡No se toca!" },
   { nombre: "Pez piña", ciencia: "Monocentris japonica", talla: "Llega a 17 cm", info: "Tiene escamas duras como una piña y dos luces pequeñas junto a la boca." },
@@ -306,9 +307,9 @@ MB.MARES.norte.raros = [
   { nombre: "Dragoncillo", ciencia: "Callionymus lyra", talla: "Llega a 30 cm", info: "El macho tiene rayas azules y amarillas y una aleta como una vela." },
   { nombre: "Raya de clavos", ciencia: "Raja clavata", talla: "Llega a 1,4 m", info: "Tiene espinas en el lomo que parecen clavos." }];
 MB.MARES.antartida.raros = [
-  { nombre: "Draco de aleta negra", ciencia: "Chaenocephalus aceratus", talla: "Llega a 72 cm", info: "Tiene el morro largo como el de un cocodrilo. Quedan pocos: se devuelve al mar." },
+  { nombre: "Draco de aleta negra", ciencia: "Chaenocephalus aceratus", talla: "Llega a 72 cm", info: "Tiene el morro largo como el de un cocodrilo. Es una especie vulnerable: se devuelve al mar." },
   { nombre: "Dragón antártico", ciencia: "Gymnodraco acuticeps", talla: "Llega a 38 cm", info: "Lleva los dientes por fuera, como un dragón pequeño." },
-  { nombre: "Pez plata antártico", ciencia: "Pleuragramma antarctica", talla: "Llega a 26 cm", info: "Nada en grandes bancos. Lo comen pingüinos, focas y ballenas." },
+  { nombre: "Pez plata antártico", ciencia: "Pleuragramma antarcticum", talla: "Llega a 26 cm", info: "Nada en grandes bancos. Lo comen pingüinos, focas y ballenas." },
   { nombre: "Pez linterna antártico", ciencia: "Electrona antarctica", talla: "Llega a 11 cm", info: "Tiene puntos de luz en el cuerpo. De noche sube hacia la superficie." }];
 MB.AVES = [{ clave: "caribe", nombre: "Pelícano" }, { clave: "mediterraneo", nombre: "Gaviota" }, { clave: "rojo", nombre: "Gaviota ojiblanca" }, ...Object.values(MB.MARES).slice(3).map(m => ({ clave: m.clave, nombre: m.ladron }))];
 MB.PAGINAS = { caribe: "Peces del Caribe", mediterraneo: "Peces del Mediterráneo", rojo: "Peces del Mar Rojo", arabigo: "Peces del Mar Arábigo", coral: "Peces del Mar del Coral", japon: "Peces del Mar de Japón", bering: "Peces del Mar de Bering", barents: "Peces del Mar de Barents", norte: "Peces del Mar del Norte", antartida: "Peces de la Antártida", aves: "Aves y jefes", animales: "Tu equipo" };
