@@ -22,8 +22,8 @@
   const precio = L => L.reduce((a, n, i) => a + n * MB.ESPECIES[i].precio, 0) * (MB.clima().paga || 1) * (p.efectos.doble > 0 ? 2 : 1);
   function cobra(b, lleno) {
     const n = Math.round(precio(b.dio) * (lleno ? G.paga : 1)); if (n) { p.caja += n; p.ventas += n; p.barcos.dinero += n; MB.salto("caja"); } b.est = "zarpa"; b.t = 0; b.lleno = lleno;
-    if (lleno) { p.barcos.llenos++; MB.sumar(500, true); texto(POS.barco.x, 250, "¡BARCO LLENO!", "#ffe58a", 28); texto(POS.barco.x, 280, `+$${n}`, "#b6ff9e", 24); chispas(POS.barco.x, 250, "#ffd34d", 30, { tipo: "moneda", a0: 0, a1: 6.3, v1: 260, vida: 1.2 }); toca.ganar(); MB.golpe(.25); }
-    else { MB.pierdeRacha(); texto(POS.barco.x, 262, n ? `Se va a medias: +$${n}` : "El barco se va vacío", "#ffb199", 20); toca.enfado(); }
+    if (lleno) { p.barcos.llenos++; MB.sumar(500, true); texto(POS.barco.x, POS.barco.y - 162, "¡BARCO LLENO!", "#ffe58a", 28); texto(POS.barco.x, POS.barco.y - 132, `+$${n}`, "#b6ff9e", 24); chispas(POS.barco.x, POS.barco.y - 162, "#ffd34d", 30, { tipo: "moneda", a0: 0, a1: 6.3, v1: 260, vida: 1.2 }); toca.ganar(); MB.golpe(.25); }
+    else { MB.pierdeRacha(); texto(POS.barco.x, POS.barco.y - 150, n ? `Se va a medias: +$${n}` : "El barco se va vacío", "#ffb199", 20); toca.enfado(); }
   }
   function barco(dt) {
     const b = p.barco; b.t += dt; b.bote = Math.max(0, b.bote - dt * 5);

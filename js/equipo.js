@@ -8,7 +8,7 @@
   MB.tamBandada = d => { if (p.juego === "aves") return Math.min(9, 1 + Math.floor(p.ola.n / 2) + (p.seg > 40 ? 1 : 0)); if (d < 4) return 1; const f = p.regla === "cielo" ? .9 : Math.min(.6, .16 + d * .025); return Math.random() < f ? 2 + Math.floor(rnd(0, 1 + Math.min(6, d / 7))) : 1; };
   MB.soltarAves = (n, reina = false) => {
     const d = MB.dificultad(), lado = Math.random() < .5 ? -1 : 1; p.ola.n++; p.ola.tam = n;
-    for (let i = 0; i < n; i++) p.aves.push({ i, x: lado < 0 ? MB.campo.x0 - 40 - i * 26 : MB.campo.x1 + 40 + i * 26, y: 170 + (i % 3) * 22, est: "vueltas", t: -i * .28, giro: lado, fase: i * .9, meta: null, finta: n === 1 && d > 1 && Math.random() < .4, vida: 1, reina: false, dura: Math.max(1, Math.max(1.3, 2.4 - d * .15) - Math.max(0, d - 20) * .006) * rnd(.95, 1.15), vueltas: Math.max(1.3, 2.2 - Math.max(0, d - 8) * .015) + i * .22 });
+    for (let i = 0; i < n; i++) p.aves.push({ i, x: lado < 0 ? MB.C.bordes().x0 - 40 - i * 26 : MB.C.bordes().x1 + 40 + i * 26, y: MB.C.ave.y - 30 + (i % 3) * 22, est: "vueltas", t: -i * .28, giro: lado, fase: i * .9, meta: null, finta: n === 1 && d > 1 && Math.random() < .4, vida: 1, reina: false, dura: Math.max(1, Math.max(1.3, 2.4 - d * .15) - Math.max(0, d - 20) * .006) * rnd(.95, 1.15), vueltas: Math.max(1.3, 2.2 - Math.max(0, d - 8) * .015) + i * .22 });
     if (reina) { const q = p.aves[p.aves.length - 1]; Object.assign(q, { reina: true, vida: p.jefe.vida, dura: 2.4, vueltas: 3.2, finta: false }); }
     p.animales.forEach(a => { a.cargas = MB.fuerza(a.k, N(a.k)); a.aviso = false; }); // cada bandada, el equipo empieza descansado
     texto(200, 250, reina ? "¡Llega la reina!" : n > 1 ? `¡BANDADA! ${n} aves` : MB.mar().ladronToca, n > 1 ? "#ffb199" : "#fff2a8", n > 1 ? 26 : 17); toca.pelicano();
@@ -34,7 +34,7 @@
     for (const b of p.aves) {
       b.t += dt; if (b.t < 0) continue;
       if (b.est === "vueltas") {
-        const k = Math.min(1, dt * 4), a = b.t * (b.reina ? 1.7 : 2.4) * -b.giro + b.fase; b.x += (200 + Math.cos(a) * (b.reina ? 110 : 140 - b.i * 7) - b.x) * k; b.y += ((b.reina ? 215 : 200) + Math.sin(a) * 55 - b.y) * k; b.dir = Math.sin(a) * b.giro > 0 ? 1 : -1;
+        const k = Math.min(1, dt * 4), a = b.t * (b.reina ? 1.7 : 2.4) * -b.giro + b.fase; b.x += (MB.C.ave.x + Math.cos(a) * (b.reina ? 110 : 140 - b.i * 7) - b.x) * k; b.y += ((b.reina ? MB.C.ave.y + 15 : MB.C.ave.y) + Math.sin(a) * 55 - b.y) * k; b.dir = Math.sin(a) * b.giro > 0 ? 1 : -1;
         if (b.t > b.vueltas) { b.est = "pica"; b.t = 0; b.sx = b.x; b.sy = b.y; const mesa = p.juego === "aves" || p.raciones * 5 * (dist(p.jug, POS.mesa) + 60) > p.caja * (dist(p.jug, POS.caja) + 60); b.meta = (b.i % 3 === 1 && p.juego !== "aves" && p.caja > 5 && p.raciones > 0 ? !mesa : mesa) ? POS.mesa : POS.caja; toca.pelicano(); }
       } else if (b.est === "pica") {
         const k = Math.min(1, b.t / b.dura), hx = b.meta.x + (b.i ? (b.i % 2 ? 1 : -1) * 13 * Math.ceil(b.i / 2) : 0); b.k = k; b.x = b.sx + (hx - b.sx) * k; b.y = b.sy + (b.meta.y - 30 - b.sy) * k; b.dir = hx >= b.sx ? 1 : -1;
@@ -56,20 +56,20 @@
   };
 
   // ---- Animales: pasean por todo el muelle y corren a por las aves
-  const sitioAnimal = () => p.puerto ? (Math.random() < .7 ? { x: rnd(30, 160), y: rnd(484, 502) } : { x: rnd(150, 206), y: rnd(404, 440) }) : Math.random() < .6 ? { x: rnd(30, 246), y: rnd(484, 502) } : { x: rnd(150, 206), y: rnd(404, 560) }; // por donde se le ve, sin tapar los puestos ni los precios de las mejoras (en el puerto, tampoco la estatua)
+  const sitioAnimal = () => { const z = p.puerto ? MB.C.paseaG : MB.C.pasea, i = Math.random() < (p.puerto ? .7 : .6) ? 0 : 4; return { x: rnd(z[i], z[i + 1]), y: rnd(z[i + 2], z[i + 3]) }; }; // por donde se le ve, sin tapar los puestos ni los precios de las mejoras (en el puerto, tampoco la estatua)
   MB.prepararEquipo = seguir => {
     const viejos = p.animales, tope = MB.caben(MB.nivel()), l = p.equipo.filter(k => N(k) > 0).slice(0, MB.ensayo ? 3 : tope);
-    p.animales = l.map((k, i) => viejos.find(a => a.k === k && seguir) || { k, x: (p.puerto ? 155 : 205) - i * 50, y: 500, dir: 1, est: "quieto", t: rnd(.4, 1.2), fase: 0, alto: 0, v: 0, cargas: MB.fuerza(k, N(k)), meta: null });
-    if (!seguir) { Object.assign(p.nico, { x: 22, y: 404, anda: false, tarea: "", carga: [0, 0, 0, 0], ayudaT: 3 }); }
+    p.animales = l.map((k, i) => viejos.find(a => a.k === k && seguir) || { k, x: (p.puerto ? MB.C.sale.xg : MB.C.sale.x) - i * 50, y: MB.C.sale.y, dir: 1, est: "quieto", t: rnd(.4, 1.2), fase: 0, alto: 0, v: 0, cargas: MB.fuerza(k, N(k)), meta: null });
+    if (!seguir) { Object.assign(p.nico, { x: MB.C.nico.pesca.x, y: MB.C.nico.pesca.y, anda: false, tarea: "", carga: [0, 0, 0, 0], ayudaT: 3 }); }
   };
   MB.moverAnimales = dt => {
     const vivas = p.aves.filter(b => b.est !== "fuera" && b.t >= 0);
     p.animales.forEach((a, idx) => {
       const A = MB.ANIMALES[a.k], n = N(a.k), vuela = a.k === "aguila", v0 = MB.trote(a.k, n); a.t -= dt; let quiere = null, corre = false;
-      if (a.salto > 0) { a.salto -= dt; a.x = clamp(a.x + a.svx * dt, 20, W - 20); a.alto = Math.sin(Math.max(0, a.salto) / .45 * Math.PI) * (vuela ? 20 : 34) + (vuela ? 40 : 0); if (a.salto <= 0) { a.alto = vuela ? 34 : 0; a.est = "quieto"; a.t = .25; } return; }
+      if (a.salto > 0) { a.salto -= dt; a.x = clamp(a.x + a.svx * dt, MB.C.tumbado && vuela ? 40 : MB.C.salto[0], MB.C.salto[1]); a.alto = Math.sin(Math.max(0, a.salto) / .45 * Math.PI) * (vuela ? 20 : 34) + (vuela ? 40 : 0); if (a.salto <= 0) { a.alto = vuela ? 34 : 0; a.est = "quieto"; a.t = .25; } return; }
       if (vivas.length && a.cargas > 0) {
         const libres = vivas.filter(b => !p.animales.some((o, j) => j < idx && o.presa === b)), l = libres.length ? libres : vivas, peligro = b => b.est === "pica" ? 2 - (1 - b.k) * b.dura : -1 + b.t * .1, b = l.sort((x, y) => peligro(y) - peligro(x))[0]; a.presa = b; corre = true;
-        const m = b.meta || (p.raciones * 5 > p.caja ? POS.mesa : POS.caja); quiere = b.est === "pica" ? { x: clamp((b.x + m.x) / 2 + (m === POS.mesa ? 26 : -26), 26, W - 26), y: m.y + 26 } : vuela ? { x: b.x, y: 420 } : { x: m.x + (m === POS.mesa ? 60 : -50), y: m.y + 34 };
+        const m = b.meta || (p.raciones * 5 > p.caja ? POS.mesa : POS.caja); quiere = b.est === "pica" ? { x: clamp((b.x + m.x) / 2 + (m === POS.mesa ? 26 : -26), ...MB.C.px), y: m.y + 26 } : vuela ? { x: b.x, y: MB.C.aguila } : { x: m.x + (m === POS.mesa ? 60 : -50), y: m.y + 34 };
         const alcance = 78 * A.alcance + n * .35, cerca = Math.abs(b.x - a.x) < alcance * .8 && Math.abs(b.y + 30 - (a.y - a.alto)) < alcance + (vuela ? 60 : 18);
         if ((b.est === "pica" ? b.k > .32 : (vuela || a.k === "mono") && b.t > .9) && cerca && !(a.pausa > 0)) {
           a.cargas--; a.pausa = Math.max(.16, .5 - n * .0035); a.salto = .45; a.est = "salta"; a.dir = b.x >= a.x ? 1 : -1; a.svx = clamp((b.x - a.x) / .45, -200, 200); toca.gato(true);
@@ -80,7 +80,7 @@
       } else { a.presa = null; if (vivas.length && a.cargas <= 0) { a.est = "quieto"; a.t = .5; } }
       a.pausa = Math.max(0, (a.pausa || 0) - dt);
       if (!quiere) { // paseo: camina un rato, se sienta, y vuelve a andar
-        if (a.est === "quieto" || a.est === "salta") { a.v = 0; a.alto = Math.max(0, a.alto - dt * 60); if (a.t <= 0) { a.est = "anda"; a.meta = Math.random() < .3 ? { x: clamp(p.jug.x + (Math.random() < .5 ? -46 : 46), 36, 364), y: clamp(p.jug.y + 30, 484, 502) } : sitioAnimal(); a.t = 7; } return; }
+        if (a.est === "quieto" || a.est === "salta") { a.v = 0; a.alto = Math.max(0, a.alto - dt * 60); if (a.t <= 0) { a.est = "anda"; a.meta = Math.random() < .3 ? { x: clamp(p.jug.x + (Math.random() < .5 ? -46 : 46), MB.C.perro[0], MB.C.perro[1]), y: clamp(p.jug.y + 30, MB.C.perro[2], MB.C.perro[3]) } : sitioAnimal(); a.t = 7; } return; }
         quiere = a.meta || (a.meta = sitioAnimal()); if (dist(a, quiere) < 5 || a.t <= 0) { a.est = "quieto"; a.t = rnd(.8, 2.6); return; }
       } else a.est = "corre";
       const dx = quiere.x - a.x, dy = quiere.y - a.y, d = Math.hypot(dx, dy) || 1, v = corre ? v0 * 1.25 : Math.min(74, v0 * .5); a.v += (v - a.v) * Math.min(1, dt * 7); const s = Math.min(d, a.v * dt); a.x += dx / d * s; a.y += dy / d * s; a.fase += s; if (d < 3) { a.v = 0; if (corre) a.est = "espera"; } if (Math.abs(dx) > 3) a.dir = dx > 0 ? 1 : -1;
@@ -89,9 +89,9 @@
   };
 
   // ---- Nico: pesca (nivel 1), corta (15), sirve (30) y cobra (50). Siempre más lento que tú
-  const sabe = k => N("ayudante") >= MB.TRABAJOS.find(t => t.clave === k).nivel, SITIOS = { pesca: { x: 22, y: 404 }, corta: { x: 26, y: 452 }, mesa: { x: 126, y: 470 }, sirve: { x: 62, y: 522 }, cobra: { x: 352, y: 522 } };
+  const sabe = k => N("ayudante") >= MB.TRABAJOS.find(t => t.clave === k).nivel;
   MB.moverNico = dt => {
-    const a = p.nico, n = N("ayudante"); if (!n || p.juego === "calma" || p.juego === "aves" || p.juego === "torneo" || p.leccion >= 0) return; const modo = MB.modoAyudante(); a.ayudaT = (a.ayudaT ?? 3) - dt; let ir = SITIOS.pesca, hace = "pesca"; const lleva = a.carga.reduce((x, y) => x + y, 0), pide = MB.pidenClientes();
+    const a = p.nico, n = N("ayudante"); if (!n || p.juego === "calma" || p.juego === "aves" || p.juego === "torneo" || p.leccion >= 0) return; const modo = MB.modoAyudante(); a.ayudaT = (a.ayudaT ?? 3) - dt; const SITIOS = MB.C.nico; let ir = SITIOS.pesca, hace = "pesca"; const lleva = a.carga.reduce((x, y) => x + y, 0), pide = MB.pidenClientes();
     if (modo === "apagado") { a.anda = false; if (lleva) { a.carga.forEach((q, i) => { p.mesa[i] += q; }); a.carga = [0, 0, 0, 0]; MB.contar(); } return; }
     const cliente = i => p.clientes.find(c => c.especie === i && c.x < W - 20);
     if (sabe("cobra") && p.caja > 0 && !lleva && !MB.cerca("caja", 90) && (p.caja > 25 || a.tarea === "cobra")) { ir = SITIOS.cobra; hace = "cobra"; }

@@ -44,7 +44,7 @@
   // ---- Aves de una bandada y la reina
   function ave(b, t) {
     if (b.t < 0 && b.est === "vueltas") return; const dive = b.est === "pica", flap = Math.sin(t * (b.est === "fuera" ? 15 : 7 + (b.i % 3)) + b.i * 1.7), esc = b.reina ? 1 : (p.ola.tam > 1 && b.i ? .84 : 1.06);
-    softShadow(b.x, Math.min(b.y + 55, 590), 26 * esc, 8 * esc, .2);
+    softShadow(b.x, Math.min(b.y + 55, MB.C.tumbado ? 290 : 590), 26 * esc, 8 * esc, .2);
     if (b.reina && A.hay("jefe_ave_arriba")) {
       const herida = p.jefe && p.jefe.golpe > 0 ? p.jefe.golpe : 0; c.save(); c.translate(b.x + (p.suave ? 0 : Math.sin(t * 60) * 4 * herida), b.y); c.scale(b.dir, 1); if (dive) c.rotate(.3); c.globalAlpha = .55; el(0, 0, 74, 56, rg(0, 0, 74, "#b16bff", "#7a2ad066", "#7a2ad000"), 0, 0); c.globalAlpha = 1;
       const up = !dive && flap > 0; if (up) A.pon("jefe_ave_arriba", 0, 8 - flap * 5, 124, .55, .6); else A.pon("jefe_ave_abajo", 0, -8 - flap * 5, 150, .6, .35); c.restore(); return;
@@ -54,7 +54,7 @@
   }
   // Barra de vida del jefe
   function jefe(t) {
-    const j = p.jefe; if (!j || j.fin || p.modo === "inicio") return; j.golpe = Math.max(0, (j.golpe || 0) - .03); const w = 212, x = 14 + (MB.vista.cam || 0), y = Math.max(78, MB.vista.y0 + (MB.vista.hud || 104) / MB.vista.esc + 24), k = j.vida / j.max; caja(x - 4, y - 16, w + 8, 34, 11, "#1b2a41e6", 2); letra(j.tipo === "reina" ? "REINA DE LAS AVES" : "TIBURÓN GIGANTE", x + w / 2, y - 2.6, 13.5, "#ffe58a", 0); caja(x + 2, y + 2, w - 4, 11, 5.5, "#4a1520", 1.2);
+    const j = p.jefe; if (!j || j.fin || p.modo === "inicio") return; j.golpe = Math.max(0, (j.golpe || 0) - .03); const w = 212, x = MB.C.tumbado ? MB.vista.izq + 4 : 14 + (MB.vista.cam || 0), y = Math.max(MB.C.tumbado ? 72 : 78, MB.vista.y0 + (MB.vista.hud || 104) / MB.vista.esc + 24), k = j.vida / j.max; caja(x - 4, y - 16, w + 8, 34, 11, "#1b2a41e6", 2); letra(j.tipo === "reina" ? "REINA DE LAS AVES" : "TIBURÓN GIGANTE", x + w / 2, y - 2.6, 13.5, "#ffe58a", 0); caja(x + 2, y + 2, w - 4, 11, 5.5, "#4a1520", 1.2);
     if (k > 0) caja(x + 3.4, y + 3.4, Math.max(8, (w - 6.8) * k), 8.2, 4.1, vg(y + 3, y + 12, j.golpe > .5 ? "#ffffff" : "#ff8a7a", "#d8232d"), 0); c.fillStyle = "#1b2a41aa"; for (let i = 1; i < j.max; i++) c.fillRect(x + 2 + (w - 4) * i / j.max - .5, y + 3, 1, 9);
   }
 
@@ -66,7 +66,7 @@
     if (look >= 8) { c.globalCompositeOperation = "lighter"; el(0, -36, 34, 46, rg(0, -36, 42, "#ffe07a77", "#ffe07a00"), 0, 0); c.globalCompositeOperation = "source-over"; }
     c.scale(1 - res, 1 + res); A.pon("nico" + look, tira * 1.5, 0, w, .5, 1); if (q) { c.save(); c.translate(a.dir * 9, -29); c.scale(.58, .58); O.bandeja(0, 0, Math.min(3, look), q, 5, a.carga); c.restore(); } c.restore();
     if (q) letra(q, x + a.dir * 9, y - 28, 13, "#fff", 3.6);
-    if (a.t > 0) { c.font = `900 11.5px ${MB.LETRA}`; const an = c.measureText(a.texto).width + 16, izq = x > 200, bx = MB.clamp(izq ? x - 20 - an : x + 20, 4, 396 - an); c.globalAlpha = Math.min(1, a.t * 4); shape(izq ? `M${x - 22} ${y - 6} l9 4 l-9 5 z` : `M${x + 22} ${y - 6} l-9 4 l9 5 z`, "#fff8e6", 1.6); caja(bx, y - 15, an, 22, 9, "#fff8e6", 1.7); letra(a.texto, bx + an / 2, y, 11.5, INK, 0); c.globalAlpha = 1; }
+    MB.globoNico = null; const dice = () => { c.font = `900 11.5px ${MB.LETRA}`; const an = c.measureText(a.texto).width + 16, tu = MB.C.tumbado, izq = x > (tu ? 620 : 200), bx = MB.clamp(izq ? x - 20 - an : x + 20, tu ? MB.vista.x0 + 4 : 4, (tu ? MB.vista.x1 - 4 : 396) - an); c.globalAlpha = Math.min(1, a.t * 4); shape(izq ? `M${x - 22} ${y - 6} l9 4 l-9 5 z` : `M${x + 22} ${y - 6} l-9 4 l9 5 z`, "#fff8e6", 1.6); caja(bx, y - 15, an, 22, 9, "#fff8e6", 1.7); letra(a.texto, bx + an / 2, y, 11.5, INK, 0); c.globalAlpha = 1; }; if (a.t > 0) { if (MB.C.tumbado) MB.globoNico = dice; else dice(); } // tumbado, la mesa queda al lado: el globo va por delante
   }
   Object.assign(MB.personajes, { animal, ave, jefe, ayudante: nico });
 })();

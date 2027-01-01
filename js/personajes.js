@@ -15,15 +15,15 @@
   }
   // Globo con el pedido y la paciencia en forma de anillo
   function globo(c, r, P) {
-    const x = 0, y = -78 - c.bote * 4, col = r > .5 ? "#35b46e" : r > .25 ? "#f2a71b" : "#e5432d", tiembla = r < .25 && !p.suave ? Math.sin(p.reloj * 26) * 1.2 : 0;
+    const tu = MB.C.tumbado, x = tu ? 47 : 0, y = (tu ? -32 : -78) - c.bote * 4, col = r > .5 ? "#35b46e" : r > .25 ? "#f2a71b" : "#e5432d", tiembla = r < .25 && !p.suave ? Math.sin(p.reloj * 26) * 1.2 : 0;
     ctx.save(); ctx.translate(x + tiembla, y);
     softShadow(0, 20, 22, 5, .15);
-    if (c.vip) { ctx.globalCompositeOperation = "lighter"; el(0, 0, 54, 40, rg(0, 0, 54, "#ffe07a88", "#ffe07a00"), 0, 0); ctx.globalCompositeOperation = "source-over"; } shape("M-25 -15 h50 q8 0 8 8 v12 q0 8 -8 8 h-19 l-6 8 l-6 -8 h-19 q-8 0 -8 -8 v-11 q0 -8 8 -8 z", c.vip ? "#ffe68a" : "#fffdf6", 2); if (c.vip) MB.pintaCorona(0, -20, .92);
+    if (c.vip) { ctx.globalCompositeOperation = "lighter"; el(0, 0, 54, 40, rg(0, 0, 54, "#ffe07a88", "#ffe07a00"), 0, 0); ctx.globalCompositeOperation = "source-over"; } shape(tu ? "M-25 -15 h50 q8 0 8 8 v12 q0 8 -8 8 h-50 q-8 0 -8 -8 v-2 l-8 -5 l8 -5 q0 -8 8 -8 z" : "M-25 -15 h50 q8 0 8 8 v12 q0 8 -8 8 h-19 l-6 8 l-6 -8 h-19 q-8 0 -8 -8 v-11 q0 -8 8 -8 z", c.vip ? "#ffe68a" : "#fffdf6", 2); if (c.vip) MB.pintaCorona(0, -20, .92);
     MB.pez(-9, 1, .86, c.especie, 1, 0);
     ctx.fillStyle = INK; ctx.font = `900 17px ${MB.LETRA}`; ctx.textAlign = "center"; ctx.fillText(c.wants - c.served, 22, 7);
     ctx.restore();
-    ctx.fillStyle = "#14233acc"; roundedRect(-21, 46, 42, 8, 4); ctx.fill(); ctx.fillStyle = col; roundedRect(-19.5, 47.5, Math.max(4, 39 * r), 5, 2.5); ctx.fill(); ctx.fillStyle = "#ffffff66"; roundedRect(-18, 48, Math.max(2, 36 * r), 1.6, .8); ctx.fill();
-    MB.pincel.letra((MB.ESPECIES[c.especie].pide || MB.ESPECIES[c.especie].nombre.split(" ")[0]), 0, 67, 13, "#fff", 3.8);
+    if (tu) { ctx.save(); ctx.translate(x, -52); } ctx.fillStyle = "#14233acc"; roundedRect(-21, 46, 42, 8, 4); ctx.fill(); ctx.fillStyle = col; roundedRect(-19.5, 47.5, Math.max(4, 39 * r), 5, 2.5); ctx.fill(); ctx.fillStyle = "#ffffff66"; roundedRect(-18, 48, Math.max(2, 36 * r), 1.6, .8); ctx.fill();
+    MB.pincel.letra((MB.ESPECIES[c.especie].pide || MB.ESPECIES[c.especie].nombre.split(" ")[0]), 0, 67, 13, "#fff", 3.8); if (tu) ctx.restore();
   }
   const PEOPLE = [
     { skin:"#e8b48a", top:"#4f6d7a", legs:"#3d405b", hair:"#e9e9e9", beard:true, cap:"#1d3557" },
@@ -37,8 +37,8 @@
     p.clientes.forEach((c, i) => {
       const P = PEOPLE[c.type], r = Math.max(0, c.patience/c.maxPatience);
       const walking = Math.abs(70+i*68 - c.x) > 2, sw = walking ? Math.sin(p.reloj*10+i)*6 : 0, sway = walking ? 0 : Math.sin(p.reloj*1.7+i*2)*1.2;
-      softShadow(c.x, c.y+42, 22, 7, 0.3);
-      ctx.save(); ctx.translate(c.x, c.y); ctx.scale(1 + c.bote * .07, 1 - c.bote * .07);
+      const q = MB.C.cliente(c); softShadow(q.x, q.y+42, 22, 7, 0.3);
+      ctx.save(); ctx.translate(q.x, q.y); ctx.scale(1 + c.bote * .07, 1 - c.bote * .07);
       if (A.hay("cliente0")) { // cliente pintado; con poca paciencia cambia la cara y golpea el suelo con el pie
         const mal = r < .34, rabia = mal && !p.suave ? Math.sin(p.reloj * 22 + i) * .012 : 0, res = p.suave || walking ? 0 : Math.sin(p.reloj * 2.2 + i) * .01;
         if (c.served > 0) MB.pez(-17, 8, .5, c.especie, 1, 0, -1.25); ctx.save(); ctx.translate(0, 43 - (walking ? Math.abs(Math.sin(p.reloj * 9 + i)) * 3.4 : 0)); ctx.rotate(walking ? Math.sin(p.reloj * 9 + i) * .06 : rabia); ctx.scale(1 - res, 1 + res);

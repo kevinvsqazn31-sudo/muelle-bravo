@@ -23,7 +23,7 @@
     const B = MB.BARRILES[tipo]; MB.cuenta("barriles"); texto(200, 268, B.dice, B.color, 23); toca.dorado(); chispas(x, y - 20, B.color, 20, { tipo: "estrella", a0: 0, a1: 6.3, g: 70, v1: 200, vida: 1.1, r0: 2, r1: 4.6 });
     if (B.dura) p.efectos[tipo] = Math.max(p.efectos[tipo] || 0, B.dura);
     if (tipo === "calma") p.clientes.forEach(c => { c.patience = c.maxPatience; c.bote = 1; });
-    if (tipo === "monedas") { const m = Math.round((20 + Math.min(100, p.dia * 2)) / 5) * 5; p.caja += m; p.ventas += m; texto(MB.POS.caja.x, 486, `+$${m}`, "#b6ff9e", 20); }
+    if (tipo === "monedas") { const m = Math.round((20 + Math.min(100, p.dia * 2)) / 5) * 5; p.caja += m; p.ventas += m; texto(MB.POS.caja.x, MB.POS.caja.y - 62, `+$${m}`, "#b6ff9e", 20); }
   };
 
   // ---- El tiempo que hace. Se repite cada once días; los días de jefe hace sol

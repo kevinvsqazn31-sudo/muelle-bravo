@@ -123,7 +123,8 @@ void main(){ float dy=max(Q.y-${HOR}.,.35); vec3 rd=normalize(vec3(Q.x/F,-dy/F,1
 
   // ---- Pescador: se dobla por zonas (pecho, cabeza, brazos) sin cortar el dibujo
   let TALLA = 1, PW = 398, PH = 600, PX = -262, PY = 205; // en pantallas bajas es algo más pequeño, para que el título no tape el sombrero
-  const talla = () => { TALLA = 1 - .09 * suave(248, 276, hw); PW = 398 * TALLA; PH = 600 * TALLA; PX = -262 + 14 * (1 - TALLA) / .09; PY = 805 - PH; };
+  // En pantallas muy bajas y anchas (tumbado, con las barras del navegador) el menú es más ancho: el pescador se aparta a la izquierda para que se le vea
+  const talla = () => { TALLA = 1 - .09 * suave(248, 276, hw); PW = 398 * TALLA; PH = 600 * TALLA; PX = -262 + 14 * (1 - TALLA) / .09; if (hw > 1300) PX -= 290; PY = 805 - PH; };
   function pescador(u, v, o) {
     let x = PX + u * PW, y = PY + v * PH; const pie = 1 - v, a = E.alza, w = E.viento;
     x += E.peso * pie * pie * 1.0; const pecho = exp(-((u - .42) ** 2 / .035 + (v - .33) ** 2 / .018)); x += (u - .42) * 9 * pecho * E.resp; y -= (2.6 * E.resp + a * 3.2) * suave(.62, .3, v);

@@ -173,8 +173,6 @@ MB.abierto = k => !MB.MARES[k].tras || MB.p.obras[MB.MARES[k].desde || "caribe"]
 MB.techo = 84; // por encima está el marcador: ahí no salen avisos
 MB.campo = { x0: 0, x1: MB.W }; // hasta dónde llega el mar con peces: en una tableta y en el puerto gigante es más ancho
 MB.visto = { x0: 0, x1: MB.W }; // lo que cabe en la pantalla
-MB.ponCampo = () => { const g = MB.p.puerto; MB.campo.x0 = Math.min(0, MB.visto.x0, g ? MB.GRAN.x0 : 0); MB.campo.x1 = Math.max(MB.W, MB.visto.x1, g ? MB.GRAN.x1 : 0); };
-MB.agua = (x, y) => { const o = MB.obras(), d = o >= 4 && y > 128 ? 292 : o >= 2 && y > 176 ? 300 : o >= 1 && y > 190 ? 326 : 370, i = o >= 8 && y > 150 ? 104 : o >= 7 && y > 200 ? 84 : 30; return { x: Math.max(i, Math.min(d, x)), y: Math.max(96, Math.min(MB.ORILLA - 36, y)) }; };
 
 MB.metaDelDia = d => Math.round((d <= 5 ? 130 + 70 * (d - 1) : d <= 10 ? 410 + 18 * (d - 5) : 500 + Math.min(480, 4 * (d - 10))) * MB.mar().meta / 10) * 10;
 // Si pierdes el mismo día varias veces, el pueblo ayuda: desde la segunda, la meta baja un 10 % cada vez (hasta un 40 %) y no hay viento ni niebla

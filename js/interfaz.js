@@ -7,7 +7,7 @@
   // ---- Marcador
   const CORAZON = '<svg viewBox="0 0 26 24"><path d="M13 21 Q1 13 3 7 Q6 1 13 7 Q20 1 23 7 Q25 13 13 21Z"/></svg>', ult = {}; let altoHud = 0; const pon = (id, v) => { if (ult[id] !== v) { ult[id] = v; $(id).textContent = v; } };
   function marcador() {
-    const s = p.eterno ? Math.floor(p.seg) : Math.max(0, Math.ceil(p.tiempo)), v = 3 - p.enfados, J = p.juego, meta = J === "normal" || J === "reto"; pon("hTiempo", p.eterno && s > 99 ? minutos(s) : s); pon("hDia", MB.ensayo ? "Prueba" : { normal: "Día " + p.dia, reto: "Reto", calma: "Calma", aves: "Aves", sinfin: "Sin fin", torneo: "Torneo" }[J]); pon("hMeta", meta ? `$${Math.max(0, Math.round(p.ventas))} / ${p.meta}` : J === "aves" ? `${p.espantadas} aves` : J === "torneo" ? `${p.vencidos} ${p.vencidos === 1 ? "jefe" : "jefes"}` : J === "sinfin" ? `Nivel ${Math.floor(MB.dificultad())}` : "Sin prisa"); pon("hPuntos", mil(p.puntos)); pon("hNivel", "Nv " + MB.nivel()); $("hud").classList.toggle("largo", mil(p.puntos).length + String(MB.nivel()).length > 7); { const m = $("marco"), f = document.querySelector("#hud .fila2"); if (!$("hud").hidden && m.clientHeight !== altoHud) { altoHud = m.clientHeight; MB.vista.hud = V.ancho ? 12 : f.getBoundingClientRect().bottom - m.getBoundingClientRect().top; if (MB.vista.hud > 0) MB.techo = Math.max(84, V.y0 + V.hud / V.esc + 18); } } pon("hBanco", p.banco >= 1e5 ? mil(Math.floor(p.banco / 1000)) + " mil" : mil(p.banco));
+    const s = p.eterno ? Math.floor(p.seg) : Math.max(0, Math.ceil(p.tiempo)), v = 3 - p.enfados, J = p.juego, meta = J === "normal" || J === "reto"; pon("hTiempo", p.eterno && s > 99 ? minutos(s) : s); pon("hDia", MB.ensayo ? "Prueba" : { normal: "Día " + p.dia, reto: "Reto", calma: "Calma", aves: "Aves", sinfin: "Sin fin", torneo: "Torneo" }[J]); pon("hMeta", meta ? `$${Math.max(0, Math.round(p.ventas))} / ${p.meta}` : J === "aves" ? `${p.espantadas} aves` : J === "torneo" ? `${p.vencidos} ${p.vencidos === 1 ? "jefe" : "jefes"}` : J === "sinfin" ? `Nivel ${Math.floor(MB.dificultad())}` : "Sin prisa"); pon("hPuntos", mil(p.puntos)); pon("hNivel", "Nv " + MB.nivel()); $("hud").classList.toggle("largo", mil(p.puntos).length + String(MB.nivel()).length > 7); { const m = $("marco"), f = document.querySelector("#hud .fila2"); if (!$("hud").hidden && m.clientHeight !== altoHud) { altoHud = m.clientHeight; { const r = MB.postura.rect(MB.C.tumbado ? $("bPausa") : f); MB.vista.hud = V.ancho ? 12 : r.y + r.h; } if (MB.vista.hud > 0) MB.techo = Math.max(MB.C.tumbado ? 70 : 84, V.y0 + V.hud / V.esc + 18); } } pon("hBanco", p.banco >= 1e5 ? mil(Math.floor(p.banco / 1000)) + " mil" : mil(p.banco));
     const a = Math.round(p.tiempo / MB.DIA * 100); if (ult.a !== a) { ult.a = a; $("aro").style.strokeDasharray = `${Math.max(0, a)} 100`; } const b = meta ? Math.min(100, Math.max(0, p.ventas) / p.meta * 100 | 0) : MB.nivelDe(p.xp).k * 100 | 0; if (ult.b !== b) { ult.b = b; $("hBarra").style.width = b + "%"; }
     const k = (s <= 15 && !p.eterno ? "poco " : "") + (meta && p.ventas >= p.meta ? "lista" : "") + (J === "calma" || J === "torneo" ? " calma" : J === "aves" ? " aves" : ""); if (ult.k !== k) { ult.k = k; $("hud").className = k; }
     if (ult.v !== v) { ult.v = v; $("hVidas").innerHTML = [0, 1, 2].map(i => i < v ? CORAZON : CORAZON.replace("<svg", '<svg class="no"')).join(""); $("hVidas").setAttribute("aria-label", `${v} vidas`); }
@@ -21,8 +21,17 @@
   // ---- Tarjetas
   function tarjeta(html, botones = [], clase = "") {
     const T = $("tarjeta"); T.innerHTML = html; T.className = ""; void T.offsetWidth; if (!p.suave) T.className = "entra"; $("capa").className = clase; $("capa").hidden = false; $("hud").hidden = clase === "inicio" || p.modo === "inicio"; let dos = null;
-    botones.forEach(([t, f, tipo, aviso]) => { const b = document.createElement("button"); b.className = "b" + (tipo ? " s" : ""); b.textContent = t; if (aviso) { b.dataset.aviso = aviso; b.setAttribute("aria-label", `${t}: ${aviso}`); } b.onclick = () => { S.abrir(); S.toca.boton(); f.call(b); }; if (tipo === "medio" || tipo === "mini") { if (!dos || dos.dataset.fila !== tipo) { dos = document.createElement("div"); dos.className = tipo === "mini" ? "cuatro" : "dos"; dos.dataset.fila = tipo; T.appendChild(dos); } dos.appendChild(b); } else { dos = null; T.appendChild(b); } });
-    T.scrollTop = 0; $("hud").inert = true; const b1 = T.querySelector(".b"); if (b1) b1.focus({ preventScroll: true }); marcador();
+    botones.forEach(([t, f, tipo, aviso]) => { const b = document.createElement("button"); b.className = "b" + (tipo ? " s" : "") + (tipo === "pantalla" ? " pantalla" : ""); b.textContent = t; if (aviso) { b.dataset.aviso = aviso; b.setAttribute("aria-label", `${t}: ${aviso}`); } b.onclick = () => { S.abrir(); S.toca.boton(); f.call(b); }; if (tipo === "medio" || tipo === "mini") { if (!dos || dos.dataset.fila !== tipo) { dos = document.createElement("div"); dos.className = tipo === "mini" ? "cuatro" : "dos"; dos.dataset.fila = tipo; T.appendChild(dos); } dos.appendChild(b); } else { dos = null; T.appendChild(b); } });
+    T.scrollTop = 0; $("hud").inert = true; const b1 = T.querySelector(".b"); if (b1) b1.focus({ preventScroll: true }); marcador(); if (MB.C.tumbado) Promise.resolve().then(reparte);
+  }
+  // Con el juego tumbado, la tarjeta va en dos columnas: los mismos elementos y al mismo tamaño, repartidos para que quepan
+  const ENTERAS = /^(inicio|medallas|cromos|ropero|postura)/;
+  function reparte() {
+    const T = $("tarjeta"), y = T.scrollTop, foco = document.activeElement; [...T.querySelectorAll(":scope > .columnas")].forEach(c => { [...c.children].forEach(q => { while (q.firstChild) T.insertBefore(q.firstChild, c); }); c.remove(); }); T.classList.remove("doble", "listas", "alta");
+    const H = [...T.children], lista = T.querySelector(":scope > ul"), pau = $("capa").className === "pau"; if (MB.C.tumbado && lista && !pau && lista.children.length > 4) { T.classList.add("listas"); T.scrollTop = y; return; } let n = 0; while (!pau && n < H.length && H[n].matches("h1,h2,.pestanas,.nuevo-pez")) n++; const R = H.slice(n); if (MB.C.tumbado && R.length > 1 && !ENTERAS.test($("capa").className) && !$("capa").hidden) {
+      const c = document.createElement("div"), a = document.createElement("div"), b = document.createElement("div"); c.className = "columnas"; c.append(a, b); T.appendChild(c); T.classList.add("doble"); R.forEach(q => a.appendChild(q)); const pie = R.filter(q => q.matches(".b,.dos")).length, alto = R.map(q => { const s = getComputedStyle(q); return q.offsetHeight + (parseFloat(s.marginTop) || 0) + (parseFloat(s.marginBottom) || 0); }), todo = alto.reduce((s, v) => s + v, 0);
+      let k = 1, mejor = 1e9, va = 0; for (let i = 0; i < R.length - 1; i++) { va += alto[i]; const m = Math.max(va, todo - va) + (R[i].matches("h3,h4") ? 60 : 0) + (i >= R.length - pie ? 40 : 0); if (m < mejor) { mejor = m; k = i + 1; } } const niv = R.findIndex(q => q.matches(".niveles")); if (niv > 0) k = niv; R.slice(k).forEach(q => b.appendChild(q)); }
+    T.classList.toggle("alta", T.scrollHeight > T.clientHeight + 2); T.scrollTop = y; if (foco && foco !== document.activeElement && T.contains(foco)) foco.focus({ preventScroll: true });
   }
   function dibujo(cn, w, h, f) { const d = Math.min(4, 3 * escalaMenu); cn.width = w * d; cn.height = h * d; const g = cn.getContext("2d"); g.scale(d, d); B.con(g, f); }
   // Escaparate animado: lo viejo tiembla, un destello, y aparece lo nuevo en grande con el pescador usándolo
@@ -50,7 +59,7 @@
   }
   let volado = false; // la presentación del puerto gigante sale una vez
   // Aviso grande al empezar: quieto y siempre por debajo de los marcadores y del botón de Nico
-  const cartel = L => { const V = MB.vista, b = $("bAyudante").getBoundingClientRect().bottom, baja = Math.max(0, Math.ceil(V.y0 + Math.max(b, V.hud || 104) / V.esc + 36) - L[0][0]); L.forEach(([y, t, c, z]) => { MB.texto(200, y + baja, t, c, z); const u = p.textos[p.textos.length - 1]; u.vida = u.max = 3; u.fijo = true; }); };
+  const cartel = L => { const V = MB.vista, r = MB.postura.rect($("bAyudante")), b = MB.C.tumbado ? 0 : r.y + r.h, baja = Math.max(0, Math.ceil(V.y0 + Math.max(b, V.hud || (MB.C.tumbado ? 50 : 104)) / V.esc + 36) - L[0][0]); L.forEach(([y, t, c, z]) => { MB.texto(200, y + baja, t, c, z); const u = p.textos[p.textos.length - 1]; u.vida = u.max = 3; u.fijo = true; }); };
   const jugar = () => { const nuevo = p.modo !== "pausa"; $("capa").hidden = true; $("hud").inert = false; $("hud").hidden = false; p.modo = "juega"; S.arrancar(); if (!nuevo) return; const q = MB.RETOS[p.reto], J = p.juego; if (J !== "normal" && !(J === "reto" && !MB.ensayo && false)) { const g = { reto: [MB.retoDiario().nombre, MB.retoDiario().nota], calma: ["Pesca tranquila", "Pesca lo que quieras. Los peces vuelven al mar."], aves: ["¡ATAQUE DE AVES!", "Tócalas para que no roben la mesa."], sinfin: ["SIN FIN", "Aguanta todo lo que puedas."], torneo: ["TORNEO DE JEFES", "Cada jefe que venzas te da más tiempo."] }[J]; cartel([[190, g[0], "#ffe58a", 28], [216, g[1], "#ffffff", 16]]); return; }
     const cl = p.clima !== "sol" && MB.clima(); if (cl && !q) { cartel([[180, cl.nombre, "#bfeaff", 30], [208, cl.frase, "#ffffff", 16]]); return; } if (p.leccion >= 0) return;
     if (!q) { MB.texto(200, 214, `Tiburón: ${MB.TRUCOS[Math.min(p.dia, 5) - 1].toLowerCase()}`, "#ffe0d8", 16); return; }
@@ -191,7 +200,7 @@
   }
   function inicio() {
     finPrueba(); MB.juegoFijo = undefined; if (p.juego !== "normal") MB.nuevoDia(); p.modo = "inicio"; S.parar(); if (p.migrada) { novedades(); return; } if (p.subidas.length) { subida(inicio); return; } const sigue = p.dia > 1 || p.banco > 0, q = MB.nivelDe(p.xp), M = MB.misiones().lista.filter(m => !m.ya).length, pag = Object.keys(MB.PAGINAS).some(MB.paginaLista), me = MB.medallas() - (p.visto.medallas || 0), jefe = MB.RETOS[MB.retoDelDia(p.dia)];
-    tarjeta(`<h1><img src="arte/logo.webp" alt="Muelle Bravo" width="1000" height="563"></h1><button id="chapa" aria-label="Tu nivel: ${q.n}"><b>${q.n}</b><span class="barra"><i style="width:${(q.k * 100).toFixed(0)}%"></i><em>${mil(q.tiene)} / ${mil(q.pide)} XP</em></span><i class="moneda"></i><strong>${mil(p.banco)}</strong></button>`, [[sigue ? `Jugar el día ${p.dia}` : "Jugar", () => empezar(), false, jefe && jefe.jefe ? "¡JEFE!" : ""], ["Modos", modos, "medio"], ["Mejoras", () => galeria("red"), "medio"], ["Misiones", misiones, "mini", M || ""], ["Cofres", () => cofres(), "mini", p.cofres || ""], ["Animales", animales, "mini"], ["Álbum", () => coleccion(), "mini", pag ? "!" : ""], ["Mapa", () => mapa(inicio), "mini"], ["Trajes", () => trajes(inicio), "mini"], ["Medallas", medallas, "mini", me > 0 ? me : ""], ["Ajustes", opciones, "mini"]], "inicio");
+    tarjeta(`<h1><img src="arte/logo.webp" alt="Muelle Bravo" width="1000" height="563"></h1><button id="chapa" aria-label="Tu nivel: ${q.n}"><b>${q.n}</b><span class="barra"><i style="width:${(q.k * 100).toFixed(0)}%"></i><em>${mil(q.tiene)} / ${mil(q.pide)} XP</em></span><i class="moneda"></i><strong>${mil(p.banco)}</strong></button>`, [[sigue ? `Jugar el día ${p.dia}` : "Jugar", () => empezar(), false, jefe && jefe.jefe ? "¡JEFE!" : ""], ["Modos", modos, "medio"], ["Mejoras", () => galeria("red"), "medio"], ["Misiones", misiones, "mini", M || ""], ["Cofres", () => cofres(), "mini", p.cofres || ""], ["Animales", animales, "mini"], ["Álbum", () => coleccion(), "mini", pag ? "!" : ""], ["Mapa", () => mapa(inicio), "mini"], ["Trajes", () => trajes(inicio), "mini"], ["Medallas", medallas, "mini", me > 0 ? me : ""], ["Ajustes", opciones, "mini"], botonPantalla(inicio)], "inicio");
     $("chapa").onclick = () => { S.abrir(); S.toca.boton(); premios(); };
   }
   // Una sola vez, para quien ya jugaba: sus mejoras pasan a la escala de 100
@@ -242,7 +251,7 @@
     texto(); lista(); pinta(); pulsa("oc", o => { oc = o; sel = null; const L = MB.MARES_MUNDO[o], q = { "Atlántico": [-32, 22, 170], "Mediterráneo": [24, 38, 74], "Pacífico": [140, 12, 130], "Índico": [76, 8, 110], "Ártico": [40, 86, 118], "Antártico": [0, -66, 190] }[o]; mueve({ lon: q[0], lat: q[1], an: q[2] }); texto(); lista(); });
     pulsa("zu", z => { mueve({ ...c, an: +z ? c.an * +z : 235 }); });
     // Arrastrar mueve; un toque corto elige; dos dedos acercan
-    const k = $("cPlaneta"), D = new Map(); let lejos = 0, sep = 0; const donde = e => { const r = k.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W0, (e.clientY - r.top) / r.height * H0]; }, abre = () => { const [a, b] = [...D.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+    const k = $("cPlaneta"), D = new Map(); let lejos = 0, sep = 0; const donde = e => { const q = MB.postura.en(k, e); return [q[0] * W0, q[1] * H0]; }, abre = () => { const [a, b] = [...D.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
     k.onpointerdown = e => { if (k.setPointerCapture) try { k.setPointerCapture(e.pointerId); } catch (x) {} D.set(e.pointerId, donde(e)); if (D.size === 1) lejos = 0; if (D.size === 2) { sep = abre(); lejos = 99; } va = null; };
     k.onpointermove = e => { const a = D.get(e.pointerId); if (!a) return; const b = donde(e); D.set(e.pointerId, b); if (D.size === 2) { const s = abre(); if (s > 8 && sep > 8) mueve({ ...c, an: c.an * sep / s }, true); sep = s; return; } lejos += Math.hypot(b[0] - a[0], b[1] - a[1]); if (lejos > 5) { const q = c.an / W0; mueve({ ...c, lon: c.lon - (b[0] - a[0]) * q, lat: c.lat + (b[1] - a[1]) * q / 1.18 }, true); } };
     k.onpointerup = e => { const a = D.get(e.pointerId); D.delete(e.pointerId); if (a && lejos <= 5 && !D.size) { const q = M.toca(c, W0, H0, ...a); if (q) elige(q); } }; k.onpointercancel = e => D.delete(e.pointerId);
@@ -262,14 +271,21 @@
       let sel = ""; const marca = q => { sel = q === sel ? "" : q; document.querySelectorAll("[data-p]").forEach(b => { b.className = b.dataset.p === sel ? "si" : ""; b.setAttribute("aria-pressed", b.dataset.p === sel); }); S.abrir(); S.toca.boton(); if (p.suave) MB.enMar(k, pinta); };
       const pinta = () => lienzo("cMapa", W0, H0, (g, t) => MB.dibujaMapa(g, W0, H0, t, { elegido: sel })); pinta();
       document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => marca(b.dataset.p));
-      $("cMapa").onclick = e => { const r = $("cMapa").getBoundingClientRect(), q = MB.enMar(k, () => MB.paisEn((e.clientX - r.left) / r.width * W0, (e.clientY - r.top) / r.height * H0, W0, H0)); if (q) marca(q.nombre); };
+      $("cMapa").onclick = e => { const r = MB.postura.en($("cMapa"), e), q = MB.enMar(k, () => MB.paisEn(r[0] * W0, r[1] * H0, W0, H0)); if (q) marca(q.nombre); };
   }); }
+  // PANTALLA: tres opciones. Se aplica al tocarla y se recuerda para la próxima vez
+  const botonPantalla = volver => [`PANTALLA: ${MB.postura.NOMBRES[MB.postura.opcion]}`, () => pantalla(volver), "pantalla"];
+  function pantalla(volver) {
+    const D = { automatica: "Cambia sola cuando giras el móvil.", vertical: "Siempre de pie, aunque gires el móvil.", horizontal: "Siempre tumbado, aunque el móvil no gire." }, O = MB.postura;
+    tarjeta(`<h2>PANTALLA</h2><div class="posturas" role="group" aria-label="Pantalla">${O.OPCIONES.map(k => `<button data-po="${k}" aria-pressed="${k === O.opcion}" class="${k === O.opcion ? "si" : ""}"><svg viewBox="0 0 48 48" aria-hidden="true">${{ automatica: '<rect x="17" y="10" width="14" height="26" rx="3"/><path d="M6 30 A19 19 0 0 0 23 43 M18.500 38.500 L24 43 L18.500 47 M42 18 A19 19 0 0 0 25 5 M29.500 9.500 L24 5 L29.500 1"/>', vertical: '<rect x="14" y="5" width="20" height="38" rx="4"/><path d="M21 38 H27"/>', horizontal: '<rect x="5" y="14" width="38" height="20" rx="4"/><path d="M38 21 V27"/>' }[k]}</svg><span><b>${O.NOMBRES[k]}</b><small>${D[k]}</small></span></button>`).join("")}</div>`, [["Volver", volver]], "postura");
+    pulsa("po", k => { O.elige(k); medir(); pantalla(volver); });
+  }
   function opciones() { tarjeta("<h2>Ajustes</h2>", [["Cómo se juega", ayuda, true], ...ajustes(opciones), [`Menos movimiento: ${p.suave ? "sí" : "no"}`, () => { p.suave = !p.suave; MB.guardar(); opciones(); }, true], ["Volver", inicio]]); }
   function pausa() {
     if (p.modo !== "juega" && p.modo !== "pausa") return; p.modo = "pausa"; p.apuntando = null; toque = null; S.parar();
     const libre = p.eterno && !MB.ensayo;
     tarjeta(`<h2>${MB.ensayo ? "Pausa de la prueba" : "Pausa"}</h2><ul class="mejoras">${["red", "bandeja", "botas", "ayudante", ...p.equipo].filter(k => p.mejoras[k]).map(k => { const m = MEJORAS[k], n = p.mejoras[k], d = m.datos(n)[0]; return `<li><canvas data-k="${k}" data-n="${MB.look(n)}"></canvas><div><b>${m.niveles[MB.look(n)]}</b><small>${d[0]}: ${String(d[1]).replace(".", ",")}${d[3]}</small></div><span class="nv">Nv ${n}</span></li>`; }).join("")}</ul>${sabias(...MB.datoSuelto())}`,
-      [["Continuar", jugar], ...(libre ? [["Terminar ya", () => { p.modo = "juega"; MB.terminarYa(); }, true]] : []), ...ajustes(pausa), [`Menos movimiento: ${p.suave ? "sí" : "no"}`, () => { p.suave = !p.suave; MB.guardar(); pausa(); }, "medio"], ["Salir al inicio", () => { p.banco += p.caja; p.caja = 0; MB.guardar(); MB.nuevoDia(); inicio(); }, "medio"], ["Repetir", repetir, "medio"], ["Copiar informe", copiaInforme, "medio"]]); iconos();
+      [["Continuar", jugar], botonPantalla(pausa), ...(libre ? [["Terminar ya", () => { p.modo = "juega"; MB.terminarYa(); }, true]] : []), ...ajustes(pausa), [`Menos movimiento: ${p.suave ? "sí" : "no"}`, () => { p.suave = !p.suave; MB.guardar(); pausa(); }, "medio"], ["Salir al inicio", () => { p.banco += p.caja; p.caja = 0; MB.guardar(); MB.nuevoDia(); inicio(); }, "medio"], ["Repetir", repetir, "medio"], ["Copiar informe", copiaInforme, "medio"]], "pau"); iconos();
   }
   // Repetir: otra vez la misma partida desde el principio. Si el día ya está ganado se repite como prueba, y lo ganado no se toca
   function repetir() {
@@ -318,21 +334,22 @@
   }
 
   // ---- Controles: arrastrar en el muelle mueve; mantener en el mar apunta
-  let toque = null, guardado = null; const aJuego = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - V.ox) / V.esc, y: (e.clientY - r.top - V.oy) / V.esc }; }, puntoMar = q => MB.agua(q.x, q.y);
+  let toque = null, guardado = null; const aJuego = e => { const q = MB.postura.punto(e); return { x: (q.x - V.ox) / V.esc, y: (q.y - V.oy) / V.esc }; }, puntoMar = q => MB.agua(q.x, q.y);
   cv.addEventListener("pointerdown", e => {
-    e.preventDefault(); S.abrir(); if (p.modo !== "juega") return; if (p.vuelo > 0) { p.vuelo = 0; return; } const q = aJuego(e); { const f = MB.flechas.find(f => Math.abs(q.x - f.x) < f.w / 2 + 5 && Math.abs(q.y - f.y) < f.h / 2 + 5); if (f) { S.toca.boton(); p.destino = { ...SITIO[f.k] }; toque = null; return; } } { const b = MB.aveEn(q); if (b) { MB.espantar(b, "¡Fuera!"); return; } } if (toque) return;
-    toque = { id: e.pointerId, q, sx: e.clientX, sy: e.clientY, px: p.jug.x, py: p.jug.y, arrastra: false, mar: q.y < ORILLA && MB.cerca("red", 62) }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (toque.mar) p.apuntando = puntoMar(q);
+    e.preventDefault(); S.abrir(); if (p.modo !== "juega" || quieto > 0) return; if (p.vuelo > 0) { p.vuelo = 0; return; } const q = aJuego(e); { const f = MB.flechas.find(f => Math.abs(q.x - f.x) < f.w / 2 + 5 && Math.abs(q.y - f.y) < f.h / 2 + 5); if (f) { S.toca.boton(); p.destino = { ...SITIO[f.k] }; toque = null; return; } } { const b = MB.aveEn(q); if (b) { MB.espantar(b, "¡Fuera!"); return; } } if (toque) return;
+    const s = MB.postura.punto(e); toque = { id: e.pointerId, q, sx: s.x, sy: s.y, px: p.jug.x, py: p.jug.y, arrastra: false, mar: MB.esMar(q.x, q.y) && MB.cerca("red", 62) }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} if (toque.mar) p.apuntando = puntoMar(q);
   });
   cv.addEventListener("pointermove", e => {
-    if (!toque || e.pointerId !== toque.id || p.modo !== "juega") return; const q = aJuego(e); if (toque.mar) { p.apuntando = q.y > ORILLA + 24 ? null : puntoMar(q); return; }
-    const dx = (e.clientX - toque.sx) / V.esc, dy = (e.clientY - toque.sy) / V.esc, g = V.estrecho ? 1.5 : 1.15; // se mide en la pantalla: así no importa que la cámara se mueva
+    if (!toque || e.pointerId !== toque.id || p.modo !== "juega") return; const q = aJuego(e); if (toque.mar) { p.apuntando = q.y > ORILLA + 24 || MB.C.tumbado && q.x > MB.C.M + 28 ? null : puntoMar(q); return; }
+    const s = MB.postura.punto(e), dx = (s.x - toque.sx) / V.esc, dy = (s.y - toque.sy) / V.esc, g = V.estrecho ? 1.5 : 1.15; // se mide en la pantalla: así no importa que la cámara se mueva
     if (Math.hypot(dx, dy) > 7) toque.arrastra = true; if (toque.arrastra) p.destino = MB.limite(toque.px + dx * g, toque.py + dy * 1.15);
   });
   cv.addEventListener("pointerup", e => {
     if (!toque || e.pointerId !== toque.id) return; const t = toque, a = p.apuntando; toque = null; p.apuntando = null; if (p.modo !== "juega") return;
     if (t.mar) { if (a && !MB.lanzar(a.x, a.y) && !(p.red.est === "recoge" && (guardado = { x: a.x, y: a.y, t: .35 }))) MB.texto(200, 210, p.red.est === "rota" ? "La red se está arreglando" : "Espera a que vuelva la red", "#fff", 16); return; } if (t.arrastra) return; const q = aJuego(e);
-    if (V.gran && (q.x < -10 || q.x > 410)) { const k = MB.conPuerto() && (Math.hypot(q.x - 516, q.y - 300) < 110 ? "barco" : Math.abs(q.x + 80) < 70 && q.y < 440 ? "grua" : ""); p.destino = k ? { ...SITIO[k] } : MB.limite(q.x, q.y); return; }
-    if (q.y < ORILLA) { MB.texto(200, 210, "Vamos a la manivela", "#fff", 16); p.destino = { ...SITIO.red }; return; }
+    if (V.gran && MB.C.tumbado && q.x > MB.C.DER + 8) { const k = MB.conPuerto() && (Math.hypot(q.x - POS.barco.x, q.y - 190) < 110 ? "barco" : Math.abs(q.x - 860) < 66 ? "grua" : ""); p.destino = k ? { ...SITIO[k] } : MB.limite(q.x, q.y); return; }
+    if (V.gran && !MB.C.tumbado && (q.x < -10 || q.x > 410)) { const k = MB.conPuerto() && (Math.hypot(q.x - 516, q.y - 300) < 110 ? "barco" : Math.abs(q.x + 80) < 70 && q.y < 440 ? "grua" : ""); p.destino = k ? { ...SITIO[k] } : MB.limite(q.x, q.y); return; }
+    if (MB.esMar(q.x, q.y)) { MB.texto(200, 210, "Vamos a la manivela", "#fff", 16); p.destino = { ...SITIO.red }; return; }
     const m = (p.juego === "normal" || p.juego === "sinfin" ? MB.tienda() : []).find(a => Math.abs(q.x - a.x) < 30 && Math.abs(q.y - a.y) < 32), k = Object.keys(POS).find(k => k !== "barco" && k !== "grua" && Math.abs(q.x - POS[k].x) < 56 && Math.abs(q.y - POS[k].y - 4) < 36); p.destino = m ? { x: m.x, y: m.y + MB.FRENTE } : k ? { ...SITIO[k] } : MB.limite(q.x, q.y);
   });
   const soltar = () => { toque = null; p.apuntando = null; }; cv.addEventListener("pointercancel", soltar); window.addEventListener("blur", soltar);
@@ -344,12 +361,15 @@
   // ---- Bucle. Si el móvil va justo, baja un poco la resolución
   let antes = 0, pintado = 0, muestras = [], t = 0; 
   // El juego llena toda la pantalla. Marcador y menús crecen en las tabletas; en horizontal, el marcador va a los lados
+  // Al cambiar de postura no se pierde nada: se sueltan los dedos, cada uno pasa a su sitio y el juego espera un momento
+  let quieto = 0; const ESPERA = 1.5;
   const medir = () => {
-    const m = $("marco"), w = m.clientWidth, h = m.clientHeight; if (!w || !h) return; const ancho = V.ancho = w / h > 1.05, tableta = !ancho && w >= 600, entre = (v, a, b) => Math.max(a, Math.min(b, v));
-    escalaMenu = ancho ? entre(Math.min(w / 640, h / 700), .8, 1.6) : entre(Math.min(w / 430, h / 800), 1, 1.6); V.reserva = ancho ? h * .05 : tableta ? 62 * escalaMenu : 0;
-    const lado = (w - W * (h - V.reserva) / (MB.H - 26)) / 2, km = ancho ? entre(Math.min(lado / 222, h / 620), .6, 1.5) : w < 368 ? w / 368 : escalaMenu; // en pantallas muy estrechas el marcador encoge para caber entero
-    m.classList.toggle("ancho", ancho); m.style.setProperty("--k", escalaMenu.toFixed(3)); m.style.setProperty("--km", km.toFixed(3)); altoHud = 0; MB.preparar(cv, calidad); if (ancho && h < 480 && matchMedia("(pointer:coarse)").matches && p.modo === "juega") pausa();
-  }; let espera; window.addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(medir, 60); });
+    const q = MB.postura.mide(); if (!q) return; if (q.cambia) { soltar(); guardado = null; if (pintado && p.modo === "juega") { quieto = ESPERA; $("quieto").hidden = false; } V.salta = true; MB.ponPostura(q.tumbado); }
+    const m = $("marco"), w = q.w, h = q.h, tum = q.tumbado, ancho = V.ancho = !tum && w / h > 1.05, tableta = !ancho && w >= 600, entre = (v, a, b) => Math.max(a, Math.min(b, v));
+    V.seg = q.seg; escalaMenu = tum ? entre(Math.min((w - q.seg.l - q.seg.r) / 734, h / 393), 1, 1.6) : ancho ? entre(Math.min(w / 640, h / 700), .8, 1.6) : entre(Math.min(w / 430, h / 800), 1, 1.6); V.reserva = ancho ? h * .05 : tableta ? 62 * escalaMenu : 0;
+    const lado = (w - W * (h - V.reserva) / (MB.H - 26)) / 2, km = tum ? entre(Math.min((w - Math.max(20, q.seg.l + q.seg.r)) / 734, h / 393), 1, 1.6) : ancho ? entre(Math.min(lado / 222, h / 620), .6, 1.5) : w < 368 ? w / 368 : escalaMenu; // en pantallas muy estrechas el marcador encoge para caber entero
+    m.classList.toggle("ancho", ancho); m.classList.toggle("corto", tum && w / km < 790 && (w - q.seg.l - q.seg.r) / km < 700); m.style.setProperty("--k", escalaMenu.toFixed(3)); m.style.setProperty("--km", km.toFixed(3)); altoHud = 0; MB.preparar(cv, calidad); if (pintado) { MB.pintar(t); if (!$("hud").hidden) marcador(); if (q.cambia && !$("capa").hidden) reparte(); }
+  }; let espera; const mideYa = () => { clearTimeout(espera); espera = setTimeout(medir, 60); }; window.addEventListener("resize", mideYa); window.addEventListener("orientationchange", mideYa); if (window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", mideYa);
   // Fluidez: mira el cuadro del medio de cada tres segundos y medio (sin contar el primero). Si va lento, pinta con menos puntos; si va sobrado, los recupera poco a poco
   const NITIDO = 2.5, BORROSO = 1.25; let prueba = null, buenas = 0, tope = NITIDO;
   function fluidez() {
@@ -360,14 +380,14 @@
   }
   function cuadro(ahora) {
     requestAnimationFrame(cuadro); // lo primero: si algo falla en una imagen, el juego sigue
-    const real = (ahora - antes) / 1000, dt = MB.registro.paso(antes ? real : 0); antes = ahora; if (!dt) return;
-    if (p.modo !== "pausa") t += dt; MB.actualizar(dt); if (p.modo !== "pausa") MB.efectos(dt); if (p.modo === "inicio") { p.reloj += dt; p.peces.forEach(f => { f.x += f.vx * dt; if (f.x > W + 30) f.x = -30; if (f.x < -30) f.x = W + 30; }); }
+    const real = (ahora - antes) / 1000, dt = MB.registro.paso(antes ? real : 0); antes = ahora; if (quieto > 0 && (p.modo !== "juega" || (quieto -= Math.min(.1, real)) <= 0)) { quieto = 0; $("quieto").hidden = true; } if (!dt) return;
+    const para = p.modo === "pausa" || quieto > 0; if (!para) t += dt; if (quieto <= 0) MB.actualizar(dt); if (!para) MB.efectos(dt); if (p.modo === "inicio") { p.reloj += dt; p.peces.forEach(f => { f.x += f.vx * dt; if (f.x > W + 30) f.x = -30; if (f.x < -30) f.x = W + 30; }); }
     if (p.modo !== "pausa" || ahora - pintado > 240) { MB.pintar(t); pintado = ahora; } if (!$("hud").hidden) marcador();
     if (p.modo === "juega" && real < .2) { muestras.push(real); if (muestras.length >= 210) fluidez(); }
-    if (guardado && (guardado.t -= dt) <= 0) guardado = null; if (guardado && p.modo === "juega" && MB.cerca("red", 62) && MB.lanzar(guardado.x, guardado.y)) guardado = null;
+    if (quieto > 0) return; if (guardado && (guardado.t -= dt) <= 0) guardado = null; if (guardado && p.modo === "juega" && MB.cerca("red", 62) && MB.lanzar(guardado.x, guardado.y)) guardado = null;
   }
   const visible = () => new Promise(ok => { const mira = () => cv.clientWidth && cv.clientHeight ? ok() : setTimeout(mira, 120); mira(); }); // si la ventana aún no tiene tamaño, espera
-  $("marco").addEventListener("pointerdown", e => { if (p.modo === "inicio" && !e.target.closest("button") && $("capa").classList.contains("inicio")) { const r = $("marco").getBoundingClientRect(); MB.portada.toca(e.clientX - r.left, e.clientY - r.top); } });
+  $("marco").addEventListener("pointerdown", e => { if (p.modo === "inicio" && !e.target.closest("button") && $("capa").classList.contains("inicio")) { const q = MB.postura.punto(e); MB.portada.toca(q.x, q.y); } });
   Promise.all([MB.arte.espera, Promise.race([MB.portada.empieza($("portada")), new Promise(s => setTimeout(s, 30000))])]).then(visible).then(() => { document.body.classList.toggle("pintado", MB.arte.lista); MB.arte.tarde = () => { document.body.classList.add("pintado"); medir(); };
   MB.arte.llega = k => { if (k === p.mar) medir(); }; MB.cargar(); return Promise.race([MB.arte.traeMar(p.mar), new Promise(s => setTimeout(s, 15000))]); }).then(() => { setTimeout(MB.arte.traeMares, 2500); // si estabas en un mar lejano, primero sus dibujos
   MB.nuevoDia(); if (p.sembrar) { p.sembrar = false; MB.siembraCuentas(); MB.miraLogros(); } medir(); inicio(); requestAnimationFrame(cuadro); if (document.fonts) document.fonts.load('900 16px "Lilita One"').then(() => { medir(); }).catch(() => {}); });

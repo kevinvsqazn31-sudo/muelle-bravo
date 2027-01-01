@@ -17,7 +17,9 @@
 <link rel="stylesheet" href="css/estilo.css">
 <link rel="stylesheet" href="instalar.css">
 </head><body>
+<div id="hueco" aria-hidden="true"></div>
 <main id="marco">
+  <div id="seguro" aria-hidden="true"></div>
   <canvas id="juego" aria-label="Juego Muelle Bravo"></canvas>
   <canvas id="portada" hidden aria-hidden="true"></canvas>
   <div id="hud" hidden>
@@ -30,11 +32,11 @@
     <div id="hLeccion" role="status" hidden><span id="tLeccion"></span><button id="bLeccion">Saltar</button></div>
   </div>
   <section id="capa" class="inicio"><div id="tarjeta" role="dialog" aria-modal="true"><h1><img src="arte/logo.webp" alt="Muelle Bravo" width="1000" height="563"></h1><p class="cargando" role="status">Preparando el muelle...<span class="carga"><i id="carga"></i></span></p></div></section>
-  <div id="gira" role="status"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="10" width="20" height="36" rx="4"/><path d="M8 40 A26 26 0 0 0 30 57 M24 51 L31 57 L24 62"/></svg><b>Pon el móvil de pie</b><span>Así el muelle se ve grande y claro.</span></div>
+  <div id="quieto" role="status" hidden><b>Un momento</b><span>La partida sigue enseguida</span></div>
 </main>
-<script src="js/datos.js"></script><script src="js/azar.js"></script><script src="js/instrumentos.js"></script><script src="js/sonido.js"></script><script src="js/pincel.js"></script><script src="js/piezas.js"></script><script src="js/arte.js"></script>
+<script src="js/datos.js"></script><script src="js/colocacion.js"></script><script src="js/azar.js"></script><script src="js/instrumentos.js"></script><script src="js/sonido.js"></script><script src="js/pincel.js"></script><script src="js/piezas.js"></script><script src="js/arte.js"></script>
 <script src="js/ropa.js"></script><script src="js/costas.js"></script><script src="js/costas_mundo.js"></script><script src="js/mares.js"></script>
 <script src="js/mundo.js"></script><script src="js/partida.js"></script><script src="js/progreso.js"></script><script src="js/saber.js"></script><script src="js/equipo.js"></script><script src="js/sorpresas.js"></script><script src="js/puerto.js"></script>
-<script src="js/tiburon.js"></script><script src="js/personajes.js"></script><script src="js/objetos.js"></script><script src="js/fauna.js"></script><script src="js/obras.js"></script><script src="js/escena.js"></script><script src="js/clima.js"></script><script src="js/adornos.js"></script><script src="js/puerto_vista.js"></script><script src="js/portada_piezas.js"></script><script src="js/portada.js"></script><script src="js/registro.js"></script><script src="js/interfaz.js"></script>
+<script src="js/tiburon.js"></script><script src="js/personajes.js"></script><script src="js/objetos.js"></script><script src="js/fauna.js"></script><script src="js/obras.js"></script><script src="js/escena.js"></script><script src="js/clima.js"></script><script src="js/adornos.js"></script><script src="js/puerto_vista.js"></script><script src="js/portada_piezas.js"></script><script src="js/portada.js"></script><script src="js/postura.js"></script><script src="js/registro.js"></script><script src="js/interfaz.js"></script>
 <script src="instalar.js"></script>
 </body></html>

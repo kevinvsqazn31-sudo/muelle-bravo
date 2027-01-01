@@ -21,7 +21,7 @@
   const pieza = (n, x, y, w, s = .42) => { n = A.mar(n); if (!A.hay(n)) return; if (s) softShadow(x + w * .05, y - 1, w * .5, w * .13, s); A.pon(n, x, y, w, .5, 1); };
 
   MB.obrasFijas = (n, nivel) => {
-    if (n < 1) return; const alto = n >= 3 ? 140 : 206;
+    if (n < 1) return; const alto = n >= 3 ? 140 : 206; MB.en(MB.C.obraD, 0, () => {
     if (n >= 5) { // roca y faro al fondo
       c.globalAlpha = .3; el(368, 153, 40, 9, "#06303f", 0, 0); c.globalAlpha = 1; shape("M340 150 Q340 136 354 134 Q364 126 380 130 Q398 128 404 142 L406 154 Q372 162 340 150 Z", vg(128, 158, "#b9b3a6", "#6f6b66"), 2); shape("M350 142 q8 -5 16 -1 M384 138 q8 -2 13 5 M360 150 q10 3 20 0", null, 1.2, "#ffffff66"); pieza("faro", 377, 143, 44, 0);
     }
@@ -29,9 +29,10 @@
     if (n >= 4) { tablas(306, 164, 90, 42, true, nivel); pieza("marisqueria", 352, 199, 82); }
     soga(n >= 3 ? [[353, 222], [353, 258], [353, 294]] : [[353, 212], [353, 252], [353, 294]]);
     if (n >= 3) pieza("farola", 384, 268, 27); pieza("salvavidas", n >= 3 ? 383 : 382, n >= 3 ? 304 : 236, 17);
+    }); MB.en(MB.C.obraI, 0, () => {
     if (n >= 7) { tablas(4, n >= 8 ? 236 : 222, 36, n >= 8 ? 82 : 96, false, nivel); soga([[38, n >= 8 ? 254 : 232], [38, 296]]); pieza("farola", 14, n >= 8 ? 288 : 250, 25); }
     if (n >= 8) { tablas(0, 186, 82, 50, true, nivel); pieza("terraza", 41, 232, 58); }
-    if (n >= 10) { caja(308, 140, 88, 17, 5, vg(140, 157, "#ffe58a", "#e0a01c"), 1.9); B.letra("GRAN PUERTO", 352, 152.4, 11.5, INK, 0); }
+    }); if (n >= 10) MB.en(MB.C.obraD, 0, () => { caja(308, 140, 88, 17, 5, vg(140, 157, "#ffe58a", "#e0a01c"), 1.9); B.letra("GRAN PUERTO", 352, 152.4, 11.5, INK, 0); });
   };
 
   const halo = (x, y, r, a) => { c.globalAlpha = a; el(x, y, r, r, rg(x, y, r, "#fff2b8", "#ffcf5c66", "#ffb84000"), 0, 0); c.globalAlpha = 1; };
@@ -44,14 +45,15 @@
   // Lo que va detrás del agua de pesca (barcos lejanos)
   MB.obrasLejos = (n, t) => { if (n >= 6) { const x = p.suave ? 120 : ((t * 5 + 100) % (MB.campo.x1 - MB.campo.x0 + 100)) + MB.campo.x0 - 50; c.save(); c.translate(x, 0); c.scale(-1, 1); flota("velero", 0, 84, 44, t, 1); c.restore(); } if (n >= 9) flota("pesquero", 236, 102, 88, t, 2); };
   // Lo que va por encima de la capa fija
-  MB.obrasVivas = (n, t, noche) => {
-    if (n >= 2) { flota("bote", 322, 270, 52, t, 3); c.lineWidth = 1.6; c.strokeStyle = "#f1dcab"; c.beginPath(); c.moveTo(344, 256); c.quadraticCurveTo(348, 262, 353, 247); c.stroke(); }
-    c.globalCompositeOperation = "lighter"; const a = .22 + noche * .6;
-    if (n >= 3) [[375, 226], [393, 226]].forEach(q => halo(...q, 15, a)); if (n >= 7) { const y = n >= 8 ? 249 : 211; [[5.5, y], [22, y]].forEach(q => halo(...q, 14, a)); }
+  MB.obrasVivas = (n, t, noche) => { const a = .22 + noche * .6;
+    MB.en(MB.C.obraD, 0, () => { if (n >= 2) { flota("bote", 322, 270, 52, t, 3); c.lineWidth = 1.6; c.strokeStyle = "#f1dcab"; c.beginPath(); c.moveTo(344, 256); c.quadraticCurveTo(348, 262, 353, 247); c.stroke(); }
+    c.globalCompositeOperation = "lighter"; if (n >= 3) [[375, 226], [393, 226]].forEach(q => halo(...q, 15, a)); });
+    c.globalCompositeOperation = "lighter"; if (n >= 7) MB.en(MB.C.obraI, 0, () => { const y = n >= 8 ? 249 : 211; [[5.5, y], [22, y]].forEach(q => halo(...q, 14, a)); });
+    MB.en(MB.C.obraD, 0, () => {
     if (n >= 4) halo(352, 172, 26, a * .7);
-    if (n >= 5) { halo(377, 71, 26, .4 + noche * .5); const g = t * .7; for (let i = 0; i < 2; i++) { const s = Math.cos(g + i * Math.PI); if (Math.abs(s) < .12) continue; const L = 230 * s, w = 20; c.globalAlpha = (.1 + noche * .26) * Math.abs(s); c.fillStyle = hg(377, 377 + L, "#fff6c8", "#fff6c800"); c.beginPath(); c.moveTo(377, 69); c.lineTo(377 + L, 71 - w + 20); c.lineTo(377 + L, 71 + w + 20); c.lineTo(377, 73); c.fill(); } c.globalAlpha = 1; }
+    if (n >= 5) { halo(377, 71, 26, .4 + noche * .5); const g = t * .7; for (let i = 0; i < 2; i++) { const s = Math.cos(g + i * Math.PI); if (Math.abs(s) < .12) continue; const L = 230 * s, w = 20; c.globalAlpha = (.1 + noche * .26) * Math.abs(s); c.fillStyle = hg(377, 377 + L, "#fff6c8", "#fff6c800"); c.beginPath(); c.moveTo(377, 69); c.lineTo(377 + L, 71 - w + 20); c.lineTo(377 + L, 71 + w + 20); c.lineTo(377, 73); c.fill(); } c.globalAlpha = 1; } });
     c.globalCompositeOperation = "source-over";
-    if (n >= 10) { banderas([372, 62], [308, 142], 14, t); banderas([396, 142], [390, 218], -10, t); banderas([10, 246], [40, 160], -14, t); banderas([44, 160], [84, 192], 6, t); if (noche > .35 || p.modo === "postal") fuegos(t); }
+    if (n >= 10) { MB.en(MB.C.obraD, 0, () => { banderas([372, 62], [308, 142], 14, t); banderas([396, 142], [390, 218], -10, t); }); MB.en(MB.C.obraI, 0, () => { banderas([10, 246], [40, 160], -14, t); banderas([44, 160], [84, 192], 6, t); }); if (noche > .35 || p.modo === "postal") fuegos(t); }
   };
 
   MB.deObras = { tablas, soga, pieza, flota, banderas, halo }; // las usa el puerto gigante
@@ -63,11 +65,11 @@
     B.con(g, () => { if (A.lista) { const I = A.playa(), ih = I.height, hz = ih * .0925, or = ih * .389; g.drawImage(I, 0, 0, I.width, hz, 0, -14, 400, 76); g.drawImage(I, 0, hz, I.width, or - hz, 0, 62, 400, ORILLA - 62); g.drawImage(I, 0, or, I.width, 90, 0, ORILLA, 400, 40); } else { g.fillStyle = "#2f9cbb"; g.fillRect(0, 0, 400, 340); } MB.obrasFijas(n, 1); });
     return guardadas[k] = m;
   }
-  MB.postal = (g, w, h, n, t, de = n) => {
+  MB.postal = (g, w, h, n, t, de = n) => MB.dePie(() => {
     const e = w / 400, k = de === n ? 1 : Math.max(0, Math.min(1, (t - 1) / .8)), v = k > .5 ? n : de, [sx, sy] = SITIOS[n]; g.drawImage(fija(de, w, h), 0, 0, w, h);
     if (k > 0 && de !== n) { g.save(); g.beginPath(); g.arc(sx * e, (sy - 50) * e, k * w * 1.1, 0, TAU); g.clip(); g.drawImage(fija(n, w, h), 0, 0, w, h); g.restore(); }
     g.save(); g.scale(e, e); g.translate(0, -50); const m = p.modo; p.modo = "postal"; MB.obrasLejos(v, t); MB.obrasVivas(v, t, .25); p.modo = m;
     if (de !== n) { if (k > 0 && k < 1) { g.globalAlpha = 1 - k; g.lineWidth = 9; g.strokeStyle = "#ffffff"; g.beginPath(); g.arc(sx, sy, k * 430, 0, TAU); g.stroke(); g.globalAlpha = 1; } const q = t - 1.1; if (q > 0 && q < 3) for (let i = 0; i < 34; i++) { const a = i * 2.4, r = 40 + (i % 7) * 13; g.globalAlpha = Math.max(0, 1 - q / 2.2); B.shape(`M${(sx + Math.cos(a) * r * (1 - Math.exp(-q * 3)) * 1.6).toFixed(1)} ${(sy + Math.sin(a) * r * (1 - Math.exp(-q * 3)) + q * q * 12 - 5).toFixed(1)} l1.6 4 l4 1.4 l-4 1.6 l-1.6 4 l-1.6 -4 l-4 -1.6 l4 -1.4 z`, i % 3 ? "#ffe07a" : "#ffffff", 0); } g.globalAlpha = 1; }
     g.restore();
-  };
+  });
 })();

@@ -73,7 +73,7 @@
   // ---- Efectos
   // Si dos avisos caen en el mismo sitio, el nuevo busca un hueco encima, y si no cabe, debajo
   const texto = MB.texto = (x, y, t, color = "#fff", tam = 17) => {
-    x = clamp(x, p.puerto ? MB.GRAN.x0 + 100 : 100, p.puerto ? MB.GRAN.x1 - 100 : W - 100); const an = q => String(q.t).length * q.tam * .29, yo = { t, tam }, choca = y => p.textos.some(o => o.vida > .45 && Math.abs(o.x - x) < an(o) + an(yo) && Math.abs(o.y - y) < (o.tam + tam) * .52);
+    x = clamp(x, ...MB.C.texto()); const an = q => String(q.t).length * q.tam * .29, yo = { t, tam }, choca = y => p.textos.some(o => o.vida > .45 && Math.abs(o.x - x) < an(o) + an(yo) && Math.abs(o.y - y) < (o.tam + tam) * .52);
     let q = y; for (let i = 1; i < 13 && choca(q); i++) q = y + (i % 2 ? -1 : 1) * Math.ceil(i / 2) * tam * .62; if (q < MB.techo) q = Math.max(y, MB.techo); p.textos.push({ x, y: q, t, color, tam, vida: 1.4, max: 1.4 });
     // Como mucho cuatro avisos a la vez: se va antes el más pequeño y más viejo, para que se lea lo importante
     const sobran = p.textos.slice(0, -1).filter(o => !o.fijo && o.vida > .3).sort((a, b) => a.tam - b.tam || a.vida - b.vida); for (let i = 0; i < sobran.length - 3; i++) sobran[i].vida = .3;
@@ -94,7 +94,7 @@
   const RETO = () => MB.RETOS[p.reto] || { tiburones: 1, furia: 0, puntos: 1 };
   MB.multi = () => Math.min(5, 1 + Math.floor(p.racha / 2));
   const sumar = (n, conRacha) => { const q = Math.round(n * (conRacha ? MB.multi() : 1) * MB.mar().puntos * RETO().puntos * (MB.clima().puntos || 1)); p.puntos += q; p.brinco = 1; return q; };
-  const pierdeRacha = () => { if (p.racha >= 2) texto(96, 330, "Racha perdida", "#ffd0c9", 15); p.racha = 0; };
+  const pierdeRacha = () => { if (p.racha >= 2) texto(MB.C.racha.x, MB.C.racha.y, "Racha perdida", "#ffd0c9", 15); p.racha = 0; };
 
   function pez(borde) {
     let tipo = Math.random() < (MB.clima().oro || .06) ? 3 : Math.floor(rnd(0, 3)); if (borde) { const q = MB.falta(); if (q >= 0 && Math.random() < .4 && p.peces.filter(f => f.tipo === q).length < (q === 3 ? 4 : 16)) tipo = q; } // el mar ayuda con lo que falta
@@ -103,11 +103,11 @@
   }
   const enZona = f => f.x > -30 && f.x < W + 30; // en una tableta hay peces fuera de esta zona, pero no cuentan
   MB.nuevoDia = () => {
-    corteT = paso = 0; ultimo = Math.floor(rnd(0, 6)); p.reloj = rnd(0, 900); p.nico.paso = 0; Object.assign(p.jug, { fase: 0, vv: 0, vuelco: 0, va: 0, xa: 170, mezcla: 0, gt: 0, dir: 1 }); // lo que quedaba de la partida anterior no cuenta
+    corteT = paso = 0; ultimo = Math.floor(rnd(0, 6)); p.reloj = rnd(0, 900); p.nico.paso = 0; Object.assign(p.jug, { fase: 0, vv: 0, vuelco: 0, va: 0, xa: 170, mezcla: 0, gt: 0, dir: 1 }); p.jug.xa = MB.C.inicio.x; // lo que quedaba de la partida anterior no cuenta
     { const g = !!p.puerto; p.puerto = MB.puerto(); if (g !== p.puerto) MB.ponCampo(); p.vuelo = 0; p.lanzadas = []; }
     p.juego = MB.juegoFijo || "normal"; p.eterno = p.juego === "calma" || p.juego === "sinfin"; p.seg = 0; p.vencidos = 0; p.leccion = -1; p.ayudaHoy = p.juego === "normal" && !MB.ensayo ? MB.ayudaDia() : MB.ensayo && MB.ayudaFija || 0; p.clima = MB.climaFijo || (p.juego === "normal" && !MB.ensayo ? MB.climaDelDia(p.dia) : "sol"); Object.assign(p, { barriles: [], barrilT: p.juego === "torneo" ? 6 : rnd(7, 13), efectos: {}, porVer: { peces: [], raros: [], medallas: [] } }); p.regla = p.juego === "reto" ? MB.retoDiario().clave : "";
     Object.assign(p, { tiempo: p.juego === "aves" || p.juego === "torneo" ? 60 : DIA, ventas: 0, meta: Math.round(MB.metaDelDia(p.juego === "reto" ? D() : p.dia) * (p.juego === "reto" ? .9 : 1) / 10) * 10, espantadas: 0, rarosNuevos: [], aves: [], resumen: null, jefe: null, enfados: 0, temblor: 0, pausa: 0, raciones: 0, mesa: [0, 0, 0, 0], bandeja: [0, 0, 0, 0], corte: [], caja: 0, puntos: 0, racha: 0, reto: MB.retoFijo !== undefined ? MB.retoFijo : p.juego === "normal" ? MB.retoDelDia(p.dia) : p.regla === "dos" ? "dos" : null, destino: null, apuntando: null, clientes: [], vuelos: [], particulas: [], ondas: [], coronas: [], nuevas: [], textos: [], efecto: null });
-    Object.assign(p.jug, { x: 170, y: 440, carga: 0, anda: false, gesto: "" });
+    Object.assign(p.jug, { x: MB.C.inicio.x, y: MB.C.inicio.y, carga: 0, anda: false, gesto: "" });
     if (p.reto && RETO().meta) p.meta = Math.round(p.meta * (RETO().meta - Math.min(.14, Math.max(0, p.dia - 100) * .002)) / 10) * 10; // de los 100 días en adelante, dos tiburones piden algo menos
     MB.preparaPuerto(); const mas = MB.conPuerto() ? MB.GRAN.tiburones : 0; if (mas) p.meta = Math.round(p.meta * MB.GRAN.meta / 10) * 10; if (p.ayudaHoy) { p.meta = Math.round(p.meta * (1 - p.ayudaHoy) / 10) * 10; if (!MB.climaFijo && (p.clima === "viento" || p.clima === "niebla")) p.clima = "sol"; }
     p.tibs = Array.from({ length: p.juego === "calma" || p.juego === "aves" ? 0 : RETO().tiburones + mas }, (_, i) => Object.assign(tiburon(i), { furia: Math.min(.85, RETO().furia + Math.min(.3, (D() - 1) * .03)) }));
@@ -143,10 +143,10 @@
     } else if (r.est === "hunde") { // los plomos la llevan al fondo y se cierra sobre los peces
       if (Math.random() < dt * 40) chispas(r.x + rnd(-1, 1) * R * .5, r.y + rnd(-6, 10), "#e9fbff", 1, { a0: 4.3, a1: 5.1, v0: 10, v1: 40, g: -60, vida: .6, r0: 1.4, r1: 3 }); if (r.t >= MB.HUNDE) { r.est = "recoge"; r.t = 0; }
     } else if (r.est === "recoge") {
-      const dur = MEJORAS.red.recogida(N("red")), k = Math.min(1, r.t / dur); r.x = r.tx + (POS.red.x - r.tx) * k; r.y = r.ty + (POS.red.y - r.ty) * k;
-      if (r.y < ORILLA) { if (Math.random() < dt * 16) onda(r.x + rnd(-1, 1) * R * .6, r.y + R * .3, 13, .6); }
+      const dur = MEJORAS.red.recogida(N("red")), k = Math.min(1, r.t / dur), u = MB.viaje(r.tx, k); r.x = r.tx + (POS.red.x - r.tx) * u; r.y = r.ty + (POS.red.y - r.ty) * u;
+      if (MB.esMar(r.x, r.y)) { if (Math.random() < dt * 16) onda(r.x + rnd(-1, 1) * R * .6, r.y + R * .3, 13, .6); }
       else if (Math.random() < dt * 40) chispas(r.x + rnd(-20, 20), r.y + 10, "#c9f3fb", 1, { a0: 1.2, a1: 1.9, v0: 5, v1: 30, vida: .5 });
-      const m = r.y < ORILLA && p.tibs.find(s => Math.hypot(s.x - r.x, s.y - r.y) < Math.min(R, 66) * .6 + (s.loco > 0 ? 19 : 14) + (s.jefe ? 6 : 0));
+      const m = MB.esMar(r.x, r.y) && p.tibs.find(s => Math.hypot(s.x - r.x, s.y - r.y) < Math.min(R, 66) * .6 + (s.loco > 0 ? 19 : 14) + (s.jefe ? 6 : 0));
       if (m) {
         r.est = "rota"; r.rota = r.dura = r.ayuda ? 2.5 : 4; p.tibs.forEach(s => { s.descanso = 3.2 + s.i * 1.6; s.aviso = 0; }); m.muerde = .6; m.furia = Math.max(0, m.furia - .45); m.loco = 0; golpe(.8, .1); pierdeRacha();
         chispas(r.x, r.y, "#e9fbff", 30, { ancho: 20, v1: 240 }); chispas(r.x, r.y, "#f0dfae", 14, { tipo: "cuerda", v1: 200, vida: 1.1 }); onda(r.x, r.y, R * 1.2);
@@ -186,18 +186,18 @@
     if (s.i) v *= .85; if (s.loco > 0) v *= 1.5; if (p.efectos.hielo > 0) { s.aviso = 0; s.descanso = Math.max(s.descanso, .3); v *= .12; }
     if (caza) {
       if (s.aviso === 0) { s.lado = Math.random() < .5 ? -1 : 1; toca.aviso(); }
-      s.aviso += dt; const kr = r.t / dur, k = r.est !== "recoge" ? .35 : Math.min(1, kr + (nivel >= 4 ? .4 : .3));
+      s.aviso += dt; const kr = r.t / dur, k = MB.viaje(r.tx, r.est !== "recoge" ? .35 : Math.min(1, kr + (nivel >= 4 ? .4 : .3)));
       tx = r.tx + (POS.red.x - r.tx) * k; ty = Math.min(ORILLA - 30, r.ty + (POS.red.y - r.ty) * k);
       if (nivel >= 2 && r.est === "vuela") tx += s.lado * 70 * (nivel >= 5 && r.t < .3 ? -1 : 1);
       v = s.aviso < Math.max(.3, .55 - nivel * .03) - (s.loco > 0 ? .15 : 0) ? v * .6 : (80 + nivel * 13) * (s.i ? .74 : 1) * (s.loco > 0 ? 1.18 : 1); if (nivel >= 3 && r.est === "recoge" && r.t > .3) v *= 1.3; if (r.est === "hunde") v *= .45;
     } else {
       s.aviso = 0; const n = lances.length, ancho = nivel >= 4 ? 40 : 100;
-      tx = (n ? lances.reduce((a, c) => a + c.x, 0) / n : 280) + Math.cos(p.reloj * .8 + s.i * 2.6) * ancho; ty = (n ? lances.reduce((a, c) => a + c.y, 0) / n : 160) + Math.sin(p.reloj * 1.1) * ancho * .45; if (s.i === 1) { tx = 400 - tx; ty = 360 - ty; } else if (s.i > 1) { tx = 200 + Math.cos(p.reloj * .55) * 150; ty = 130 + Math.sin(p.reloj * .8) * 34; } // el tercero cruza el mar de lado a lado
-      if (nivel >= 4 && (p.reloj + s.i * .5) % 9 > 5) { const lejos = n && lances.reduce((q, c) => q + c.x, 0) / n < 200 ? 1 : 0; tx = (lejos + s.i) % 2 ? 335 : 65; ty = 125 + s.i * 25; v *= 1.45; } // cada 9 segundos se aleja un rato: es el momento de lanzar
+      tx = (n ? lances.reduce((a, c) => a + c.x, 0) / n : 280) + Math.cos(p.reloj * .8 + s.i * 2.6) * ancho; ty = (n ? lances.reduce((a, c) => a + c.y, 0) / n : 160) + Math.sin(p.reloj * 1.1) * ancho * .45; if (s.i === 1) { tx = 400 - tx; ty = 360 - ty; } else if (s.i > 1) { tx = 200 + Math.cos(p.reloj * .55) * 150; ty = 130 + Math.sin(p.reloj * .8) * 34; if (MB.C.cruza) [tx, ty] = MB.C.cruza(p.reloj); } // el tercero cruza el mar de lado a lado
+      if (nivel >= 4 && (p.reloj + s.i * .5) % 9 > 5) { const lejos = n && lances.reduce((q, c) => q + c.x, 0) / n < 200 ? 1 : 0; [tx, ty] = MB.C.retira((lejos + s.i) % 2, s.i); v *= 1.45; } // cada 9 segundos se aleja un rato: es el momento de lanzar
     }
     const a = Math.atan2(ty - s.y, tx - s.x), g = Math.min(1, dt * (2.5 + nivel * .25)); s.vx += (Math.cos(a) * v - s.vx) * g; s.vy += (Math.sin(a) * v - s.vy) * g;
     p.tibs.forEach(o => { if (o === s) return; const d = MB.dist(o, s) || 1; if (d < 90) { s.vx += (s.x - o.x) / d * 260 * dt; s.vy += (s.y - o.y) / d * 260 * dt; } });
-    s.x = clamp(s.x + s.vx * dt, 60, W - 60); s.y = clamp(s.y + s.vy * dt, 100, ORILLA - 40); s.x = MB.agua(s.x, s.y).x; if (Math.abs(s.vx) > 8) s.dir = s.vx > 0 ? 1 : -1;
+    s.x = clamp(s.x + s.vx * dt, 60, MB.C.tope); s.y = clamp(s.y + s.vy * dt, 100, ORILLA - 40); s.x = MB.agua(s.x, s.y).x; if (Math.abs(s.vx) > 8) s.dir = s.vx > 0 ? 1 : -1;
     if (Math.random() < dt * (s.aviso > .3 ? 9 : 2)) onda(s.x - s.dir * 40, s.y + 12, 12, .7);
   }
 
@@ -205,11 +205,11 @@
     llegaT -= dt;
     if (llegaT <= 0 && p.clientes.length < 5 && p.tiempo > 8 && p.juego !== "calma" && p.juego !== "aves" && p.juego !== "torneo" && !(p.leccion >= 0 && p.clientes.length)) {
       const vip = p.juego !== "reto" && MB.nivel() >= MB.CLIENTE_ORO && Math.random() < .13 && !p.clientes.some(c => c.vip), d = D(), wants = p.leccion >= 0 ? 2 : (2 + Math.floor(rnd(0, Math.min(6 + Math.max(0, d - 8) / 9, 1.5 + d * .8)))) * (p.regla === "pedidos" ? 2 : 1), max = (Math.max(28, 45 - d * 2.2) + Math.max(0, wants - 7) * 1.2) * (p.regla === "prisa" ? .66 : p.regla === "pedidos" ? 1.5 : 1) * (RETO().espera || 1) * (vip ? 1.2 : 1), especie = p.regla === "uno" ? MB.hoy().charCodeAt(9) % 3 : d >= 3 && Math.random() < .15 ? 3 : Math.floor(rnd(0, 3)); ultimo = (ultimo + 1 + Math.floor(rnd(0, 5))) % 6;
-      p.clientes.push({ x: MB.campo.x1 + 30, y: 684, vip, type: ultimo, served: 0, patience: max, maxPatience: max, bote: 0, especie, wants: especie === 3 ? Math.min(wants, 4 + Math.floor(d / 30)) : wants }); if (vip) texto(200, 636, "¡Cliente de oro! Paga el triple", "#ffe07a", 20);
+      p.clientes.push({ x: MB.C.entra(), y: 684, vip, type: ultimo, served: 0, patience: max, maxPatience: max, bote: 0, especie, wants: especie === 3 ? Math.min(wants, 4 + Math.floor(d / 30)) : wants }); if (vip) texto(MB.C.vip.x, MB.C.vip.y, "¡Cliente de oro! Paga el triple", "#ffe07a", 20);
       llegaT = Math.max(3.6 - Math.min(.9, d * .008), 7 - d * .5) * (p.regla === "pedidos" ? 1.4 : 1);
     }
     p.clientes.forEach((c, i) => { const lejos = c.x > W + 31, v = lejos ? 230 : 160; c.x += clamp(70 + i * 68 - c.x, -v * dt, v * dt); if (p.leccion < 0 && !lejos) c.patience -= dt * (i === 0 ? 1 : i < 3 ? .5 : .2); c.bote = Math.max(0, c.bote - dt * 5); });
-    p.clientes = p.clientes.filter(c => { if (c.patience > 0) return true; p.enfados++; golpe(.45); pierdeRacha(); texto(c.x, 610, "¡Se fue enfadado!", "#ff9c8c"); toca.enfado(); return false; });
+    p.clientes = p.clientes.filter(c => { if (c.patience > 0) return true; p.enfados++; golpe(.45); pierdeRacha(); { const s = MB.C.cliente(c); texto(s.x, s.y - 74, "¡Se fue enfadado!", "#ff9c8c"); } toca.enfado(); return false; });
   }
 
   MB.cerca = (k, r) => dist(p.jug, POS[k]) < r;
@@ -217,11 +217,11 @@
   const nico = t => { p.nico.texto = t; p.nico.t = 2.2; };
   // Una ración para el cliente c. Si queda servido, paga
   MB.servirA = (c, nico) => {
-    c.served++; c.bote = 1; salto("servir"); toca.servir(c.served); if (c.served < c.wants) return;
-    const total = Math.round((c.wants * MB.ESPECIES[c.especie].precio + Math.round(c.wants * 3 * c.patience / c.maxPatience)) * (p.regla === "prisa" ? 1.5 : 1) * (MB.clima().paga || 1) * (c.vip ? 3 : 1) * (p.efectos.doble > 0 ? 2 : 1)); if (c.vip) { MB.cuenta("vip"); chispas(c.x, c.y - 60, "#ffd34d", 22, { tipo: "moneda", v1: 230, vida: 1.1 }); } p.caja += total; p.ventas += total; p.clientes.splice(p.clientes.indexOf(c), 1); MB.cuenta("clientes");
-    sumar(40 + 60 * c.patience / c.maxPatience + (c.especie === 3 ? 60 : 0), !nico); texto(POS.servir.x + 30, 512, `¡Gracias! +$${total}`, "#fff2a8"); chispas(c.x, c.y - 40, "#ff7a86", 6, { tipo: "corazon", g: -40, v1: 60, vida: 1.1 }); salto("caja"); toca.gracias();
+    c.served++; c.bote = 1; salto("servir"); toca.servir(c.served); if (c.served < c.wants) return; const s = MB.C.cliente(c);
+    const total = Math.round((c.wants * MB.ESPECIES[c.especie].precio + Math.round(c.wants * 3 * c.patience / c.maxPatience)) * (p.regla === "prisa" ? 1.5 : 1) * (MB.clima().paga || 1) * (c.vip ? 3 : 1) * (p.efectos.doble > 0 ? 2 : 1)); if (c.vip) { MB.cuenta("vip"); chispas(s.x, s.y - 60, "#ffd34d", 22, { tipo: "moneda", v1: 230, vida: 1.1 }); } p.caja += total; p.ventas += total; p.clientes.splice(p.clientes.indexOf(c), 1); MB.cuenta("clientes");
+    sumar(40 + 60 * c.patience / c.maxPatience + (c.especie === 3 ? 60 : 0), !nico); texto(POS.servir.x + 30, POS.servir.y - 36, `¡Gracias! +$${total}`, "#fff2a8"); chispas(s.x, s.y - 40, "#ff7a86", 6, { tipo: "corazon", g: -40, v1: 60, vida: 1.1 }); salto("caja"); toca.gracias();
   };
-  MB.cobrar = () => { if (!(p.caja > 0)) return; p.banco += p.caja; texto(POS.caja.x, 492, `+$${p.caja}`, "#b6ff9e", 24); chispas(POS.caja.x, POS.caja.y - 24, "#ffd34d", Math.min(18, 5 + p.caja / 6), { tipo: "moneda", v1: 210, vida: .9 }); p.caja = 0; salto("caja"); toca.dinero(); MB.guardar(); };
+  MB.cobrar = () => { if (!(p.caja > 0)) return; p.banco += p.caja; texto(POS.caja.x, POS.caja.y - 56, `+$${p.caja}`, "#b6ff9e", 24); chispas(POS.caja.x, POS.caja.y - 24, "#ffd34d", Math.min(18, 5 + p.caja / 6), { tipo: "moneda", v1: 210, vida: .9 }); p.caja = 0; salto("caja"); toca.dinero(); MB.guardar(); };
   MB.ritmoCorte = () => .15 / (N("ayudante") >= 15 && p.ayudanteOn ? 1 + N("ayudante") / 60 : 1);
   function trabajar(dt) {
     corteT += dt; paso += dt; const j = p.jug;
@@ -282,7 +282,7 @@
     if (p.destino) {
       const dx = p.destino.x - j.x, dy = p.destino.y - j.y, d = Math.hypot(dx, dy);
       if (d > .5) {
-        const k = Math.min(1, MB.velocidad() * dt / d); j.x += dx * k; j.y += dy * k; j.anda = d > 3; const antes = Math.floor(j.fase / Math.PI); j.fase += d * k / MEJORAS.botas.zancada(N("botas")) * Math.PI * 2; const pisa = Math.floor(j.fase / Math.PI) !== antes; if (Math.abs(dx) > 1) j.dir = dx > 0 ? 1 : -1;
+        const k = Math.min(1, MB.velocidad() * dt / d); j.x += dx * k; j.y += dy * k; if (MB.C.tumbado && p.puerto) j.y = MB.limite(j.x, j.y).y; j.anda = d > 3; const antes = Math.floor(j.fase / Math.PI); j.fase += d * k / MEJORAS.botas.zancada(N("botas")) * Math.PI * 2; const pisa = Math.floor(j.fase / Math.PI) !== antes; if (Math.abs(dx) > 1) j.dir = dx > 0 ? 1 : -1;
         if (j.anda && pisa) { const b = L("botas"); toca.paso(Math.min(4, MB.ORDEN[b])); p.huellas.push({ x: j.x + (Math.floor(j.fase / Math.PI) % 2 ? 5 : -5), y: j.y + 33, d: j.dir, n: b, t: 0 }); if (p.huellas.length > 18) p.huellas.shift(); chispas(j.x - j.dir * 8, j.y + 30, MB.BRILLO.botas[b], b > 4 ? 4 : 2, { tipo: b > 4 ? "estrella" : "polvo", v0: 8, v1: 36, g: -20, vida: .6, r0: 2, r1: 4 }); }
       }
     }
@@ -317,5 +317,4 @@
   MB.terminarYa = () => terminar(false); // para los modos sin reloj
   MB.estrellas = () => p.ventas < p.meta ? 0 : p.ventas >= p.meta * 1.45 && !p.enfados ? 3 : p.ventas >= p.meta * 1.2 ? 2 : 1;
   MB.viajar = k => { if (!MB.MARES[k]) return; p.mar = k; MB.guardar(); MB.nuevoDia(); };
-  MB.limite = (x, y) => ({ x: clamp(x, p.puerto ? MB.GRAN.x0 + 40 : 26, p.puerto ? MB.GRAN.x1 - 40 : W - 26), y: clamp(y, 336, MUELLE_FIN - 36) });
 })();
