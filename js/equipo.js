@@ -1,6 +1,7 @@
 "use strict";
 // Aves que roban, equipo de animales que las espanta y Nico, el ayudante. Solo reglas; se dibuja en fauna.js.
 (() => {
+  const Math = MB.mates; // azar y cuentas que se pueden repetir (azar.js)
   const p = MB.p, { W, POS, MEJORAS, rnd, clamp, dist, chispas, texto } = MB, toca = MB.sonido.toca, N = k => p.mejoras[k];
 
   // ---- Aves. Con los días vienen más, más rápidas y a veces en bandada

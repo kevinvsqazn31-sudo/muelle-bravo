@@ -3,6 +3,7 @@
 // A la derecha atracan barcos con pedidos grandes y poco tiempo; a la izquierda, una grúa saca pescado sin red.
 // Solo reglas. El dibujo está en puerto_vista.js; las medidas y los números, en datos.js (MB.GRAN).
 (() => {
+  const Math = MB.mates; // azar y cuentas que se pueden repetir (azar.js)
   const p = MB.p, { POS, MEJORAS, rnd, chispas, texto } = MB, toca = MB.sonido.toca, G = MB.GRAN;
 
   MB.puerto = () => MB.puertoFijo !== undefined ? MB.puertoFijo : MB.nivel() >= G.nivel; // en las pruebas se puede poner o quitar
@@ -15,7 +16,7 @@
   MB.traesAlBarco = () => p.bandeja.reduce((a, n, i) => a + Math.min(n, MB.pideBarco(i)), 0);
 
   function llega(b) { // dos especies: las que menos piden ahora los clientes. Cuantos más días, más raciones
-    const cl = MB.pidenClientes(), [a, z] = [0, 1, 2].sort((q, r) => cl[q] - cl[r] + rnd(-3, 3)), mas = Math.min(4, Math.floor(Math.max(0, p.dia - 100) / 40)); Object.assign(b, { est: "llega", t: 0, pide: [0, 0, 0, 0], dio: [0, 0, 0, 0], tipo: b.tipo + 1 });
+    const cl = MB.pidenClientes().map(n => n + rnd(0, 3)), [a, z] = [0, 1, 2].sort((q, r) => cl[q] - cl[r]), mas = Math.min(4, Math.floor(Math.max(0, p.dia - 100) / 40)); Object.assign(b, { est: "llega", t: 0, pide: [0, 0, 0, 0], dio: [0, 0, 0, 0], tipo: b.tipo + 1 });
     b.pide[a] = 5 + mas + Math.floor(rnd(0, 3)); b.pide[z] = 3 + mas + Math.floor(rnd(0, 3)); toca.bocina(); texto(200, 214, "¡Llega un barco! Mira su pedido", "#bfeaff", 20);
   }
   const precio = L => L.reduce((a, n, i) => a + n * MB.ESPECIES[i].precio, 0) * (MB.clima().paga || 1) * (p.efectos.doble > 0 ? 2 : 1);

@@ -9,7 +9,7 @@ MB.SITIO = { red: { x: 104, y: 364 }, mesa: { x: 90, y: 484 }, servir: { x: 110,
 MB.FRENTE = 44; // distancia entre una mejora y el sitio para comprarla
 
 // ---- Mejoras: del nivel 1 al 100. Cada 10 niveles cambia el dibujo (10 aspectos)
-MB.MAX = 100; const mezclaN = n => 1 - Math.pow(1 - Math.min(99, Math.max(0, n - 1)) / 99, 1.8); // al principio se nota mucho; al final, poco a poco
+MB.MAX = 100; MB.pow = (a, b) => Math.round(Math.pow(a, b) * 1e9) / 1e9; /* nueve decimales: igual en todos los navegadores */ const mezclaN = n => 1 - MB.pow(1 - Math.min(99, Math.max(0, n - 1)) / 99, 1.8); // al principio se nota mucho; al final, poco a poco
 const va = (a, b, d = 0) => n => +(a + (b - a) * mezclaN(n)).toFixed(d);
 MB.look = n => Math.min(9, Math.floor(n / 10)); // aspecto 0-9
 MB.ORDEN = [0, 1, 2, 3, 5, 4, 6, 7, 8, 9]; // qué dibujo toca en cada aspecto (el dorado va en sexto lugar)
@@ -51,7 +51,7 @@ MB.fuerza = (k, n) => n ? 1 + Math.floor(n / 12) + (n > 1 ? MB.ANIMALES[k].extra
 MB.trote = (k, n) => (105 + 165 * mezclaN(n)) * MB.ANIMALES[k].vel;
 for (const k in MB.ANIMALES) { const A = MB.ANIMALES[k]; MB.MEJORAS[k] = { etiqueta: A.tipo.toUpperCase(), animal: true, x: 360, y: 440, precio: A.precio, abrir: A.abrir, niveles: MB.GORROS.map(g => (A.nombre + " " + g).trim()), notas: MB.GORROS.map(() => A.don),
   datos: n => [["Aves que espanta por bandada", MB.fuerza(k, n), 11, ""], ["Velocidad", +(n ? MB.trote(k, n) / 60 : 0).toFixed(1), 7.7, " m/s"]] }; }
-MB.costeDe = (m, n) => n === 0 && m.abrir ? m.abrir : Math.round((18 + .75 * Math.pow(n, 1.62)) * (n > 55 ? 1 + .6 * (n - 55) / 45 : 1) * m.precio * (MB.PRECIOS || 1) / 5) * 5; // lo que cuesta pasar del nivel n al siguiente
+MB.costeDe = (m, n) => n === 0 && m.abrir ? m.abrir : Math.round((18 + .75 * MB.pow(n, 1.62)) * (n > 55 ? 1 + .6 * (n - 55) / 45 : 1) * m.precio * (MB.PRECIOS || 1) / 5) * 5; // lo que cuesta pasar del nivel n al siguiente
 for (const k in MB.MEJORAS) { MB.MEJORAS[k].clave = k; MB.MEJORAS[k].max = MB.MAX; }
 MB.SIN_MEJORAS = () => ({ red: 1, bandeja: 1, botas: 1, ayudante: 0, gato: 0, perro: 0, mapache: 0, mono: 0, aguila: 0 });
 MB.tienda = () => [MB.MEJORAS.red, MB.MEJORAS.bandeja, MB.MEJORAS.botas, MB.MEJORAS.ayudante, MB.MEJORAS[(MB.p && MB.p.equipo[0]) || "gato"]]; // las cinco cajas del muelle

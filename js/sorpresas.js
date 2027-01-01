@@ -2,6 +2,7 @@
 // Lo que cambia cada día y da más juego: barriles con sorpresa, el tiempo que hace, el torneo de jefes, las medallas y la primera lección.
 // Solo reglas. El dibujo está en clima.js.
 (() => {
+  const Math = MB.mates; // azar y cuentas que se pueden repetir (azar.js)
   const p = MB.p, { W, rnd, clamp, dist, chispas, texto } = MB, toca = MB.sonido.toca;
 
   // ---- Barriles: flotan en el mar y se pescan con la red. Cada uno da una ayuda corta

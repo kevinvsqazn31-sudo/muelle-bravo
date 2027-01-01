@@ -1,6 +1,7 @@
 "use strict";
 // Reglas del juego. No dibuja nada: solo cambia el estado (MB.p).
 (() => {
+  const Math = MB.mates; // azar y cuentas que se pueden repetir (azar.js)
   const { W, POS, MEJORAS, ORILLA, MUELLE_FIN, DIA } = MB, toca = MB.sonido.toca;
   const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   Object.assign(MB, { rnd, clamp, dist });
@@ -102,15 +103,16 @@
   }
   const enZona = f => f.x > -30 && f.x < W + 30; // en una tableta hay peces fuera de esta zona, pero no cuentan
   MB.nuevoDia = () => {
+    corteT = paso = 0; ultimo = Math.floor(rnd(0, 6)); p.reloj = rnd(0, 900); p.nico.paso = 0; Object.assign(p.jug, { fase: 0, vv: 0, vuelco: 0, va: 0, xa: 170, mezcla: 0, gt: 0, dir: 1 }); // lo que quedaba de la partida anterior no cuenta
     { const g = !!p.puerto; p.puerto = MB.puerto(); if (g !== p.puerto) MB.ponCampo(); p.vuelo = 0; p.lanzadas = []; }
-    p.juego = MB.juegoFijo || "normal"; p.eterno = p.juego === "calma" || p.juego === "sinfin"; p.seg = 0; p.vencidos = 0; p.leccion = -1; p.ayudaHoy = p.juego === "normal" && !MB.ensayo ? MB.ayudaDia() : 0; p.clima = MB.climaFijo || (p.juego === "normal" && !MB.ensayo ? MB.climaDelDia(p.dia) : "sol"); Object.assign(p, { barriles: [], barrilT: p.juego === "torneo" ? 6 : rnd(7, 13), efectos: {}, porVer: { peces: [], raros: [], medallas: [] } }); p.regla = p.juego === "reto" ? MB.retoDiario().clave : "";
+    p.juego = MB.juegoFijo || "normal"; p.eterno = p.juego === "calma" || p.juego === "sinfin"; p.seg = 0; p.vencidos = 0; p.leccion = -1; p.ayudaHoy = p.juego === "normal" && !MB.ensayo ? MB.ayudaDia() : MB.ensayo && MB.ayudaFija || 0; p.clima = MB.climaFijo || (p.juego === "normal" && !MB.ensayo ? MB.climaDelDia(p.dia) : "sol"); Object.assign(p, { barriles: [], barrilT: p.juego === "torneo" ? 6 : rnd(7, 13), efectos: {}, porVer: { peces: [], raros: [], medallas: [] } }); p.regla = p.juego === "reto" ? MB.retoDiario().clave : "";
     Object.assign(p, { tiempo: p.juego === "aves" || p.juego === "torneo" ? 60 : DIA, ventas: 0, meta: Math.round(MB.metaDelDia(p.juego === "reto" ? D() : p.dia) * (p.juego === "reto" ? .9 : 1) / 10) * 10, espantadas: 0, rarosNuevos: [], aves: [], resumen: null, jefe: null, enfados: 0, temblor: 0, pausa: 0, raciones: 0, mesa: [0, 0, 0, 0], bandeja: [0, 0, 0, 0], corte: [], caja: 0, puntos: 0, racha: 0, reto: MB.retoFijo !== undefined ? MB.retoFijo : p.juego === "normal" ? MB.retoDelDia(p.dia) : p.regla === "dos" ? "dos" : null, destino: null, apuntando: null, clientes: [], vuelos: [], particulas: [], ondas: [], coronas: [], nuevas: [], textos: [], efecto: null });
     Object.assign(p.jug, { x: 170, y: 440, carga: 0, anda: false, gesto: "" });
     if (p.reto && RETO().meta) p.meta = Math.round(p.meta * (RETO().meta - Math.min(.14, Math.max(0, p.dia - 100) * .002)) / 10) * 10; // de los 100 días en adelante, dos tiburones piden algo menos
     MB.preparaPuerto(); const mas = MB.conPuerto() ? MB.GRAN.tiburones : 0; if (mas) p.meta = Math.round(p.meta * MB.GRAN.meta / 10) * 10; if (p.ayudaHoy) { p.meta = Math.round(p.meta * (1 - p.ayudaHoy) / 10) * 10; if (!MB.climaFijo && (p.clima === "viento" || p.clima === "niebla")) p.clima = "sol"; }
     p.tibs = Array.from({ length: p.juego === "calma" || p.juego === "aves" ? 0 : RETO().tiburones + mas }, (_, i) => Object.assign(tiburon(i), { furia: Math.min(.85, RETO().furia + Math.min(.3, (D() - 1) * .03)) }));
     if (RETO().jefe) { const v = RETO().jefe === "tiburon" ? 9 + Math.min(9, Math.floor(p.dia / 10)) : 10 + Math.min(20, Math.floor(p.dia / 5)); p.jefe = { tipo: RETO().jefe, vida: v, max: v, fin: false, t: 0 }; if (p.jefe.tipo === "tiburon") p.tib.jefe = true; }
-    if (p.juego === "torneo") MB.jefeTorneo(0); Object.assign(p.red, { est: "lista", presos: [], raro: -1, barril: null }); p.ola = { espera: p.juego === "aves" ? 2 : rnd(12, 16), n: 0 }; if (p.juego === "aves") { p.mesa = [10, 10, 10, 0]; contar(); } if (MB.prepararEquipo) MB.prepararEquipo(); p.compra = { clave: null, t: 0 };
+    if (p.juego === "torneo") MB.jefeTorneo(0); p.huellas = []; Object.assign(p.red, { est: "lista", x: 0, y: 0, t: 0, tx: 0, ty: 0, ayuda: false, presos: [], raro: -1, barril: null }); p.ola = { espera: p.juego === "aves" ? 2 : rnd(12, 16), n: 0 }; if (p.juego === "aves") { p.mesa = [10, 10, 10, 0]; contar(); } if (MB.prepararEquipo) MB.prepararEquipo(); p.compra = { clave: null, t: 0 };
     lances = []; llegaT = 1; ayudaT = 3; avisado = false; p.peces = Array.from({ length: 52 }, () => pez(false)); { const { x0, x1 } = MB.campo, fuera = Math.round(52 * (x1 - x0 - W) / W); for (let i = 0; i < fuera; i++) { const f = pez(false), q = rnd(0, x1 - x0 - W); f.x = q < -x0 ? x0 + q : W + q + x0; p.peces.push(f); } }
   };
 

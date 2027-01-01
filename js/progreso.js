@@ -1,6 +1,7 @@
 "use strict";
 // Lo que dura entre partidas: XP, nivel de jugador, misiones, cofres, colección y retos del día. No dibuja nada.
 (() => {
+  const Math = MB.mates; // azar y cuentas que se pueden repetir (azar.js)
   const p = MB.p, toca = MB.sonido.toca;
   const mil = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ".");
   MB.mil = mil;
