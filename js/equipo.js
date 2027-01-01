@@ -55,10 +55,10 @@
   };
 
   // ---- Animales: pasean por todo el muelle y corren a por las aves
-  const sitioAnimal = () => Math.random() < .6 ? { x: rnd(30, 370), y: rnd(484, 502) } : { x: rnd(150, 206), y: rnd(404, 560) }; // por donde se le ve, sin tapar los puestos
+  const sitioAnimal = () => p.puerto ? (Math.random() < .7 ? { x: rnd(30, 160), y: rnd(484, 502) } : { x: rnd(150, 206), y: rnd(404, 440) }) : Math.random() < .6 ? { x: rnd(30, 246), y: rnd(484, 502) } : { x: rnd(150, 206), y: rnd(404, 560) }; // por donde se le ve, sin tapar los puestos ni los precios de las mejoras (en el puerto, tampoco la estatua)
   MB.prepararEquipo = seguir => {
     const viejos = p.animales, tope = MB.caben(MB.nivel()), l = p.equipo.filter(k => N(k) > 0).slice(0, MB.ensayo ? 3 : tope);
-    p.animales = l.map((k, i) => viejos.find(a => a.k === k && seguir) || { k, x: 205 - i * 50, y: 500, dir: 1, est: "quieto", t: rnd(.4, 1.2), fase: 0, alto: 0, v: 0, cargas: MB.fuerza(k, N(k)), meta: null });
+    p.animales = l.map((k, i) => viejos.find(a => a.k === k && seguir) || { k, x: (p.puerto ? 155 : 205) - i * 50, y: 500, dir: 1, est: "quieto", t: rnd(.4, 1.2), fase: 0, alto: 0, v: 0, cargas: MB.fuerza(k, N(k)), meta: null });
     if (!seguir) { Object.assign(p.nico, { x: 22, y: 404, anda: false, tarea: "", carga: [0, 0, 0, 0], ayudaT: 3 }); }
   };
   MB.moverAnimales = dt => {

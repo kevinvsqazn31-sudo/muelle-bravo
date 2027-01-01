@@ -23,7 +23,7 @@
     ctx.fillStyle = INK; ctx.font = `900 17px ${MB.LETRA}`; ctx.textAlign = "center"; ctx.fillText(c.wants - c.served, 22, 7);
     ctx.restore();
     ctx.fillStyle = "#14233acc"; roundedRect(-21, 46, 42, 8, 4); ctx.fill(); ctx.fillStyle = col; roundedRect(-19.5, 47.5, Math.max(4, 39 * r), 5, 2.5); ctx.fill(); ctx.fillStyle = "#ffffff66"; roundedRect(-18, 48, Math.max(2, 36 * r), 1.6, .8); ctx.fill();
-    MB.pincel.letra(MB.ESPECIES[c.especie].nombre.split(" ")[0], 0, 66, 11.5, "#fff", 3.4);
+    MB.pincel.letra((MB.ESPECIES[c.especie].pide || MB.ESPECIES[c.especie].nombre.split(" ")[0]), 0, 66, 11.5, "#fff", 3.4);
   }
   const PEOPLE = [
     { skin:"#e8b48a", top:"#4f6d7a", legs:"#3d405b", hair:"#e9e9e9", beard:true, cap:"#1d3557" },

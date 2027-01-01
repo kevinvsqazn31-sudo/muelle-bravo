@@ -18,7 +18,7 @@
   }
   function poste(x, y) { softShadow(x + 3, y + 1, 6, 2.4, .35); caja(x - 3.2, y - 15, 6.4, 16, 2, hg(x - 3, x + 3, "#b67a41", "#7c4b20"), 1.5); caja(x - 4.2, y - 17, 8.4, 4, 1.6, "#f1dcab", 1.3); }
   const soga = L => { c.lineCap = "round"; for (const [w, k] of [[4.4, INK], [2.4, "#f1dcab"]]) { c.lineWidth = w; c.strokeStyle = k; c.beginPath(); L.slice(1).forEach(([x, y], i) => { const [a, b] = L[i]; c.moveTo(a, b - 11); c.quadraticCurveTo((a + x) / 2, (b + y) / 2 - 3, x, y - 11); }); c.stroke(); } L.forEach(q => poste(...q)); };
-  const pieza = (n, x, y, w, s = .42) => { if (!A.hay(n)) return; if (s) softShadow(x + w * .05, y - 1, w * .5, w * .13, s); A.pon(n, x, y, w, .5, 1); };
+  const pieza = (n, x, y, w, s = .42) => { n = A.mar(n); if (!A.hay(n)) return; if (s) softShadow(x + w * .05, y - 1, w * .5, w * .13, s); A.pon(n, x, y, w, .5, 1); };
 
   MB.obrasFijas = (n, nivel) => {
     if (n < 1) return; const alto = n >= 3 ? 140 : 206;
@@ -35,7 +35,7 @@
   };
 
   const halo = (x, y, r, a) => { c.globalAlpha = a; el(x, y, r, r, rg(x, y, r, "#fff2b8", "#ffcf5c66", "#ffb84000"), 0, 0); c.globalAlpha = 1; };
-  const flota = (n, x, y, w, t, f = 0) => { if (!A.hay(n)) return; const b = p.suave ? 0 : Math.sin(t * 1.2 + f), h = A.alto(n, w); c.globalAlpha = .32; el(x, y - 1, w * .52, w * .085, "#06303f", 0, 0); c.globalAlpha = 1; c.save(); c.translate(x, y + b * 1.3); c.rotate(b * .025); A.pon(n, 0, 0, w, .5, 1); c.restore(); c.globalAlpha = .7; c.lineWidth = Math.max(1, w / 44); c.strokeStyle = "#f2fdff"; for (let i = 0; i < 3; i++) { const q = w * (.5 - i * .04), d = i * 2.2; c.beginPath(); c.ellipse(x + b * 2, y - 1 + d, q, w * .06, 0, .25, Math.PI - .25); c.stroke(); c.globalAlpha *= .55; } c.globalAlpha = 1; };
+  const flota = (n, x, y, w, t, f = 0) => { n = A.mar(n); if (!A.hay(n)) return; const b = p.suave ? 0 : Math.sin(t * 1.2 + f), h = A.alto(n, w); c.globalAlpha = .32; el(x, y - 1, w * .52, w * .085, "#06303f", 0, 0); c.globalAlpha = 1; c.save(); c.translate(x, y + b * 1.3); c.rotate(b * .025); A.pon(n, 0, 0, w, .5, 1); c.restore(); c.globalAlpha = .7; c.lineWidth = Math.max(1, w / 44); c.strokeStyle = "#f2fdff"; for (let i = 0; i < 3; i++) { const q = w * (.5 - i * .04), d = i * 2.2; c.beginPath(); c.ellipse(x + b * 2, y - 1 + d, q, w * .06, 0, .25, Math.PI - .25); c.stroke(); c.globalAlpha *= .55; } c.globalAlpha = 1; };
   const banderas = (a, b, comba, t) => { const N = Math.max(4, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 13)), f = k => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k + Math.sin(k * Math.PI) * comba]; c.lineWidth = 1.3; c.strokeStyle = INK; c.beginPath(); for (let i = 0; i <= 14; i++) c.lineTo(...f(i / 14)); c.stroke(); for (let i = 1; i < N; i++) { const [x, y] = f(i / N), s = p.suave ? 0 : Math.sin(t * 4 + i) * 1.4; shape(`M${(x - 4).toFixed(1)} ${y.toFixed(1)} h8 l${(-4 + s).toFixed(1)} 9 z`, ["#ff6f61", "#ffd34d", "#38c0c9", "#ffffff"][i % 4], 1); } };
   function fuegos(t) { // al final del día, en el gran puerto
     c.globalCompositeOperation = "lighter"; for (let i = 0; i < 4; i++) { const T = 2.6, q = ((t + i * .7) % T) / T, v = Math.floor((t + i * .7) / T) * 7 + i * 3, x = 90 + (v * 67) % 230, y = 78 + (v * 29) % 54; if (q < .22) { const k = q / .22; c.globalAlpha = .9; el(x, 170 - (170 - y) * k, 1.6, 5, "#fff3c4", 0, 0); continue; } const k = (q - .22) / .78, r = 46 * (1 - Math.pow(1 - k, 3)), col = ["#ff8a7a", "#ffe07a", "#8ff0ff", "#c9a6ff", "#a8ffb0"][v % 5]; for (let j = 0; j < 26; j++) { const a = j / 26 * TAU, z = j % 2 ? 1 : .62; c.globalCompositeOperation = j % 3 ? "source-over" : "lighter"; c.globalAlpha = (1 - k) * .95; el(x + Math.cos(a) * r * z, y + Math.sin(a) * r * z + k * k * 16, 2.2 * (1 - k * .6), 2.2 * (1 - k * .6), j % 5 ? col : "#ffffff", 0, 0); } }
@@ -59,8 +59,8 @@
   // Postal del muelle para las tarjetas. "de" = cómo era antes; el cambio se abre en un círculo desde la obra nueva
   const guardadas = {}; const nueva = (w, h) => { const k = document.createElement("canvas"); k.width = w; k.height = h; return k; };
   function fija(n, w, h) {
-    const k = `${MB.mar().clave}${n}`; if (guardadas[k]) return guardadas[k]; const m = nueva(w * 3, h * 3), g = m.getContext("2d"), e = w * 3 / 400; g.setTransform(e, 0, 0, e, 0, -50 * e);
-    B.con(g, () => { if (A.lista) { const I = A.img[MB.mar().playa], ih = I.height, hz = ih * .0925, or = ih * .389; g.drawImage(I, 0, 0, I.width, hz, 0, -14, 400, 76); g.drawImage(I, 0, hz, I.width, or - hz, 0, 62, 400, ORILLA - 62); g.drawImage(I, 0, or, I.width, 90, 0, ORILLA, 400, 40); } else { g.fillStyle = "#2f9cbb"; g.fillRect(0, 0, 400, 340); } MB.obrasFijas(n, 1); });
+    const k = `${MB.mar().clave}${A.mar("faro")}${n}`; if (guardadas[k]) return guardadas[k]; const m = nueva(w * 3, h * 3), g = m.getContext("2d"), e = w * 3 / 400; g.setTransform(e, 0, 0, e, 0, -50 * e);
+    B.con(g, () => { if (A.lista) { const I = A.playa(), ih = I.height, hz = ih * .0925, or = ih * .389; g.drawImage(I, 0, 0, I.width, hz, 0, -14, 400, 76); g.drawImage(I, 0, hz, I.width, or - hz, 0, 62, 400, ORILLA - 62); g.drawImage(I, 0, or, I.width, 90, 0, ORILLA, 400, 40); } else { g.fillStyle = "#2f9cbb"; g.fillRect(0, 0, 400, 340); } MB.obrasFijas(n, 1); });
     return guardadas[k] = m;
   }
   MB.postal = (g, w, h, n, t, de = n) => {

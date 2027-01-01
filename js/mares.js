@@ -1,6 +1,6 @@
 "use strict";
 // Los mares del juego: el mapa, los países que lo rodean y la ficha real de cada pez.
-// Para añadir otro mar: ponlo en MB.MARES (datos.js), con sus peces, y copia aquí el bloque del mapa con sus datos.
+// Los países de los siete últimos salen de costas_mundo.js. Para añadir otro mar: ponlo en MB.MARES (datos.js), con sus peces, y copia aquí el bloque del mapa con sus datos.
 // Los contornos son sencillos, hechos con puntos [longitud, latitud]. Sirven para situarse, no para navegar.
 (() => {
   // Ficha de cada especie, en el mismo orden que los peces de datos.js. "suele" y "max" en centímetros. Fuentes: FishBase y Florida Museum.
@@ -68,12 +68,114 @@
     islasDeOtros: "Muchas islas son parte de un país: Mallorca (España), Córcega (Francia), Sicilia (Italia) y Creta (Grecia)."
   });
 
-  // Continentes muy simplificados, solo para la bolita del mundo
-  const MUNDO = [
-    [[-168, 66], [-156, 71], [-128, 70], [-110, 68], [-95, 69], [-82, 68], [-94, 59], [-82, 55], [-79, 52], [-77, 62], [-65, 59], [-56, 52], [-65, 45], [-70, 43], [-76, 35], [-81, 31], [-80, 25], [-83, 30], [-90, 29], [-97, 27], [-97, 21], [-94, 18], [-90, 21], [-87, 21], [-88, 16], [-83, 15], [-83, 10], [-77, 8.6], [-80, 7.5], [-86, 11.5], [-94, 16], [-105, 20], [-112, 29], [-117, 33], [-124, 41], [-124, 48], [-135, 58], [-152, 60], [-163, 56]],
-    [[-77, 8.6], [-72, 12], [-62, 10.5], [-52, 5], [-50, 0], [-35, -6], [-39, -15], [-41, -22], [-48, -27], [-57, -36], [-65, -42], [-68, -54], [-74, -50], [-72, -30], [-70, -18], [-81, -5], [-77, 3]],
-    [[-17, 15], [-16, 24], [-6, 35], [10, 37], [30, 31], [40, 15], [40, -15], [18, -34], [12, -10], [9, 4], [-8, 5]], [[-9, 37], [-9, 43], [-1, 45], [-4, 48], [8, 54], [20, 55], [28, 41], [10, 44], [0, 39]], [[-45, 60], [-22, 70], [-20, 81], [-60, 81], [-55, 68]],
-    [[-85, 22], [-80, 23], [-74, 20.2], [-78, 20]], [[-74, 18.5], [-72, 20], [-68, 18.5]]];
+  MB.MARES.rojo.fichas = [
+    { max: 50, casa: "En arrecifes de coral con agua muy clara, entre 2 y 150 metros de hondo.", mas: "Desde el Mar Rojo hasta el sur de África y las islas del Pacífico." },
+    { suele: 70, max: 87, casa: "En arrecifes, lagunas, praderas marinas y manglares, entre 10 y 75 metros.", mas: "Desde el Mar Rojo y el este de África hasta el sur de Japón." },
+    { suele: 35, max: 75, casa: "En los arrecifes de la costa, hasta 25 metros. Come algas.", mas: "Del Mar Rojo a Mozambique, Sri Lanka y las Maldivas." },
+    { suele: 120, max: 240, casa: "Cerca de la costa y de los arrecifes, entre 10 y 70 metros. Es un cazador muy rápido.", mas: "Desde el Mar Rojo y Sudáfrica hasta Japón y Australia." }
+  ];
+  const cr = MB.COSTAS_ROJO, tr = (...n) => n.map(q => T(q, 1, ...cr.paises[q]));
+  Object.assign(MB.MARES.rojo, {
+    nota: "Está entre África y Asia, rodeado de desierto. Por el norte, el canal de Suez lo une con el Mediterráneo.", alto: 270, ventana: { oeste: 27, este: 50.5, sur: 10.2, norte: 31.6 }, centro: [38.5, 21],
+    rotulos: [["Mar\nRojo", 38.05, 21.5, 14], ["Golfo de\nAdén", 47.9, 12.75, 10]],
+    grupos: [["En África", tr("Egipto", "Sudán", "Eritrea", "Yibuti")], ["En Asia", tr("Arabia Saudí", "Yemen", "Jordania", "Israel")]],
+    otras: [...cr.otras.map(f => T("", 0, f)), T("", 0, isla(40.15, 15.75, .3, .16, .5)), T("", 0, isla(41.95, 16.8, .28, .1, -.7))], lagos: [],
+    islasDeOtros: "Jordania e Israel llegan a este mar por el golfo de Áqaba, un brazo pequeño que está al norte."
+  });
+
+  // Los siete mares que se abren desde el nivel 31. Los contornos están en costas_mundo.js
+  const lj = MB.COSTAS_LEJOS, tl = (k, ...n) => n.map(q => T(q, 1, ...lj[k].paises[q])), ol = k => lj[k].otras.map(f => T("", 0, f)), base = (n, lo, la) => T(n, 1, isla(lo, la, 1.1, .42));
+  MB.MARES.arabigo.fichas = [
+    { suele: 30, max: 60, casa: "Nada en bancos sobre fondos de barro, entre 5 y 110 metros.", mas: "Desde el golfo Pérsico hasta Indonesia y Japón." },
+    { suele: 25, max: 36, casa: "En bahías y puertos, entre 20 y 90 metros.", mas: "Desde el Mar Rojo y el este de África hasta Indonesia y China." },
+    { suele: 50, max: 100, casa: "En arrecifes, entre 12 y 100 metros de hondo.", mas: "Desde el golfo Pérsico hasta Fiyi, Japón y Australia." },
+    { suele: 150, max: 239, casa: "En mar abierto, casi siempre en los primeros 100 metros.", mas: "En los mares cálidos de todo el mundo, menos en el Mediterráneo." }
+  ];
+  Object.assign(MB.MARES.arabigo, {
+    nota: "Está en Asia, entre la India y la península arábiga. Es parte del océano Índico.", alto: 245, ventana: { oeste: 43, este: 79, sur: 1, norte: 28 }, centro: [64, 16],
+    rotulos: [["Mar\nArábigo", 64.5, 16.2, 16], ["Océano\nÍndico", 66, 4.6, 11]],
+    grupos: [["En Asia", tl("arabigo", "Omán", "Yemen", "Irán", "Pakistán", "India", "Maldivas")], ["En África", tl("arabigo", "Somalia")]],
+    otras: ol("arabigo"), lagos: [],
+    islasDeOtros: "Las Maldivas son un país hecho solo de islas pequeñas y bajas. Socotra es una isla de Yemen."
+  });
+  MB.MARES.coral.fichas = [
+    { suele: 60, max: 116, casa: "Cerca de los arrecifes, entre 5 y 180 metros de hondo.", mas: "Desde el Mar Rojo hasta Nueva Caledonia." },
+    { max: 60, casa: "En arrecifes de la costa, entre 1 y 60 metros. Nada en grupos grandes.", mas: "Desde Sri Lanka hasta Vanuatu." },
+    { suele: 20, max: 25, casa: "En arrecifes con poca agua, hasta 15 metros. Come algas.", mas: "En el oeste del Pacífico y el norte de Australia." },
+    { suele: 100, max: 170, casa: "En lagunas y arrecifes, entre 10 y 188 metros.", mas: "Desde el Mar Rojo y África hasta Hawái." }
+  ];
+  Object.assign(MB.MARES.coral, {
+    nota: "Está en el océano Pacífico, al lado de Australia. Aquí está la Gran Barrera de Coral, el arrecife más grande del mundo.", alto: 236, cuenta: "países y territorios", ventana: { oeste: 140, este: 171, sur: -27, norte: -6 }, centro: [153, -17],
+    rotulos: [["Mar del\nCoral", 152.6, -13.4, 17], ["Océano\nPacífico", 161.5, -24.2, 11]],
+    grupos: [["Países", tl("coral", "Australia", "Papúa Nueva Guinea", "Islas Salomón", "Vanuatu")], ["Territorio de Francia", tl("coral", "Nueva Caledonia")]],
+    otras: ol("coral"), lagos: [],
+    islasDeOtros: "Nueva Caledonia no es un país: es un territorio de Francia. Por eso contamos países y territorios."
+  });
+  MB.MARES.japon.fichas = [
+    { suele: 30, max: 100, casa: "En fondos de roca, entre 10 y 200 metros.", mas: "Desde Japón y Corea hasta el mar de China Meridional." },
+    { suele: 35, max: 50, casa: "Cerca de la costa y en mar abierto, hasta 275 metros.", mas: "En los mares de Japón, Corea y China." },
+    { max: 103, casa: "En fondos de arena, entre 10 y 200 metros. Se esconde y espera.", mas: "Desde las islas Kuriles y Japón hasta el mar de China Meridional." },
+    { max: 150, casa: "En mar abierto, hasta 100 metros de hondo.", mas: "Desde Japón y Corea hasta Hawái." }
+  ];
+  Object.assign(MB.MARES.japon, {
+    nota: "Está en Asia, entre Japón, Corea y Rusia. Es un mar casi cerrado, por eso casi no tiene mareas.", alto: 370, ventana: { oeste: 126.5, este: 146, sur: 32.5, norte: 50 }, centro: [135, 40],
+    rotulos: [["Mar de\nJapón", 134.6, 39.7, 17], ["Océano\nPacífico", 143.6, 35.2, 11]],
+    grupos: [["Islas", tl("japon", "Japón")], ["En tierra firme", tl("japon", "Corea del Sur", "Corea del Norte", "Rusia")]],
+    otras: ol("japon"), lagos: [],
+    islasDeOtros: "En Corea lo llaman Mar del Este. Sajalín, la isla larga del norte, es de Rusia."
+  });
+  MB.MARES.bering.fichas = [
+    { suele: 58, max: 84, casa: "Nace en ríos y lagos. Crece en el mar, hasta 250 metros de hondo.", mas: "En el norte del Pacífico, desde Japón hasta California." },
+    { max: 91, casa: "En aguas frías, entre 30 y 590 metros.", mas: "En el norte del Pacífico, desde el mar de Japón hasta California." },
+    { suele: 80, max: 120, casa: "Muy hondo, sobre barro, entre 175 y 1.450 metros.", mas: "Desde Japón y el mar de Bering hasta México." },
+    { max: 258, casa: "En el fondo, hasta 1.200 metros.", mas: "En el norte del Pacífico, desde Japón hasta México." }
+  ];
+  Object.assign(MB.MARES.bering, {
+    nota: "Está entre Asia y América. Por el estrecho de Bering, Rusia y Alaska se quedan a unos 85 kilómetros.", alto: 236, ventana: { oeste: 161, este: 204, sur: 50.5, norte: 67 }, centro: [181, 58],
+    rotulos: [["Mar de Bering", 180.5, 58, 16], ["Océano\nPacífico", 174, 51.6, 11]],
+    grupos: [["A los dos lados", tl("bering", "Rusia", "Estados Unidos")]],
+    otras: ol("bering"), lagos: [],
+    islasDeOtros: "Alaska es parte de Estados Unidos. Las islas Aleutianas forman una cadena larga que cierra el mar por el sur."
+  });
+  MB.MARES.barents.fichas = [
+    { suele: 35, max: 112, casa: "Cerca del fondo, casi siempre entre 10 y 200 metros.", mas: "En el norte del Atlántico, desde Noruega hasta América." },
+    { suele: 15, max: 25, casa: "En mar abierto, hasta 200 metros. Va a la costa a poner sus huevos.", mas: "En el Ártico y el norte del Atlántico y del Pacífico." },
+    { suele: 45, max: 100, casa: "Entre 100 y 500 metros de hondo.", mas: "En el norte del Atlántico, desde Noruega hasta Canadá." },
+    { suele: 100, max: 200, casa: "Desde la costa hasta 600 metros de hondo.", mas: "En el norte del Atlántico, desde América hasta el mar de Barents." }
+  ];
+  Object.assign(MB.MARES.barents, {
+    nota: "Está en el océano Ártico, al norte de Noruega y de Rusia. En invierno hay semanas sin sol.", alto: 270, ventana: { oeste: 5, este: 70, sur: 66, norte: 81.5 }, centro: [38, 74],
+    rotulos: [["Mar de Barents", 38.5, 74.4, 16], ["Océano\nÁrtico", 40, 80.6, 11]],
+    grupos: [["En Europa", tl("barents", "Noruega", "Rusia")]],
+    otras: ol("barents"), lagos: [],
+    islasDeOtros: "Las islas Svalbard son de Noruega. Nueva Zembla y la Tierra de Francisco José son de Rusia."
+  });
+  MB.MARES.norte.fichas = [
+    { suele: 30, max: 45, casa: "En mar abierto, hasta 200 metros. De noche sube a la superficie.", mas: "En el norte del Atlántico, a los dos lados." },
+    { suele: 40, max: 100, casa: "Tumbada en la arena o el barro, casi siempre entre 10 y 50 metros.", mas: "Desde el mar Blanco y Noruega hasta Marruecos." },
+    { suele: 30, max: 60, casa: "En mar abierto, hasta 200 metros. Nada muy deprisa y en grupo.", mas: "En el norte del Atlántico y en el Mediterráneo." },
+    { suele: 106, max: 200, casa: "Entre rocas y barcos hundidos, casi siempre entre 100 y 400 metros.", mas: "Desde el mar de Barents e Islandia hasta Marruecos." }
+  ];
+  Object.assign(MB.MARES.norte, {
+    nota: "Está en Europa, entre Gran Bretaña, Noruega y los Países Bajos. Es parte del océano Atlántico y tiene poca profundidad.", alto: 266, ventana: { oeste: -9, este: 17, sur: 49.8, norte: 62 }, centro: [3, 56],
+    rotulos: [["Mar del\nNorte", 3, 56.6, 17], ["Océano\nAtlántico", -6.9, 60.6, 10]],
+    grupos: [["Islas", tl("norte", "Reino Unido")], ["En tierra firme", tl("norte", "Noruega", "Dinamarca", "Alemania", "Países Bajos", "Bélgica", "Francia")]],
+    otras: ol("norte"), lagos: [],
+    islasDeOtros: "El canal de la Mancha une este mar con el Atlántico por el sur."
+  });
+  MB.MARES.antartida.fichas = [
+    { suele: 35, max: 66, casa: "Entre 30 y 250 metros de hondo. Come kril.", mas: "En las islas y la costa del norte de la Antártida." },
+    { suele: 50, max: 92, casa: "Cerca del fondo, entre 5 y 350 metros.", mas: "En las islas que rodean la Antártida." },
+    { suele: 25, max: 35, casa: "En el fondo, cerca de la costa, hasta 200 metros.", mas: "Alrededor de toda la Antártida." },
+    { suele: 127, max: 200, casa: "Muy hondo, entre 88 y 1.600 metros.", mas: "Alrededor de toda la Antártida." }
+  ];
+  Object.assign(MB.MARES.antartida, {
+    nota: "Está en la Antártida, el lugar más frío del planeta. Casi siempre tiene hielo.", alto: 270, cuenta: "bases científicas", rodea: "Aquí hay", toca: "Toca una.", boton: "Bases", hielo: true, bola: [-45, -48], ventana: { oeste: -72, este: -6, sur: -80, norte: -60 }, centro: [-42, -70],
+    rotulos: [["Mar de\nWeddell", -41, -70.6, 17], ["Océano\nAntártico", -24, -62.6, 11]],
+    grupos: [["De España", [base("Juan Carlos I", -60.4, -62.7)]], ["De Argentina", [base("Esperanza", -57, -63.4), base("Marambio", -56.6, -64.9), base("Orcadas", -44.7, -60.7), base("Belgrano II", -34.6, -77.9)]], ["Del Reino Unido", [base("Rothera", -68.1, -67.6), base("Halley", -25.5, -75.6)]], ["De Alemania", [base("Neumayer III", -8.3, -70.7)]]],
+    otras: ol("antartida"), lagos: [],
+    islasDeOtros: "La Antártida no es de ningún país. Un tratado la guarda para la paz y la ciencia. Aquí solo viven científicos y quienes los ayudan."
+  });
 
   const COLOR = ["#8fce6b", "#f2c25a", "#f0936a", "#7cc9a2", "#e8a7b8", "#c4b1e8"];
   MB.paises = () => MB.mar().grupos.flatMap(g => g[1]);
@@ -86,7 +188,7 @@
     const m = MB.mar(), { px } = medida(m, w, h), rot = (s, x, y, tam, color, borde, a = "center") => { g.font = `400 ${tam}px "Lilita One",system-ui,sans-serif`; g.textAlign = a; g.lineJoin = "round"; g.lineWidth = tam * .28; g.strokeStyle = borde; if (borde) g.strokeText(s, x, y); g.fillStyle = color; g.fillText(s, x, y); };
     const mar = g.createRadialGradient(w * .48, h * .55, 10, w * .5, h * .5, w * .62); mar.addColorStop(0, "#59d3d6"); mar.addColorStop(1, "#2287b4"); g.fillStyle = mar; g.fillRect(0, 0, w, h);
     g.strokeStyle = "#ffffff38"; g.lineWidth = 1.2; g.lineCap = "round"; for (let i = 0; i < 26; i++) { const x = (i * 71.3 + Math.sin(t * .8 + i) * 4) % w, y = (i * 43.7) % h; g.beginPath(); g.moveTo(x - 5, y); g.quadraticCurveTo(x - 2.5, y - 2.5, x, y); g.quadraticCurveTo(x + 2.5, y - 2.5, x + 5, y); g.stroke(); }
-    const paises = MB.paises(), tierras = [...m.otras.map(q => [q, "#d9cfae"]), ...paises.map((q, i) => [q, COLOR[i % 6]])]; g.lineJoin = "round";
+    const paises = MB.paises(), tierras = [...m.otras.map(q => [q, m.hielo ? "#f1f7fb" : "#d9cfae"]), ...paises.map((q, i) => [q, COLOR[i % 6]])]; g.lineJoin = "round";
     tierras.forEach(([q]) => q.formas.forEach(f => { trazo(g, f, px); g.lineWidth = 7; g.strokeStyle = "#c9f6ee66"; g.stroke(); }));
     tierras.forEach(([q, col]) => q.formas.forEach(f => { trazo(g, f, px); g.lineWidth = 2.6; g.strokeStyle = "#1b2a41"; g.stroke(); }));
     tierras.forEach(([q, col]) => q.formas.forEach(f => { trazo(g, f, px); g.fillStyle = o.elegido && q.nombre === o.elegido ? "#ffd34d" : col; g.fill(); g.lineWidth = .7; g.strokeStyle = "#1b2a4199"; g.stroke(); }));
@@ -96,24 +198,42 @@
     if (e) { const a = caja(e, px), x = Math.max(14, Math.min(w - 14, (Math.max(0, a[0]) + Math.min(w, a[2])) / 2)), y = Math.max(16, Math.min(h - 16, (a[1] + Math.min(h, a[3])) / 2)), r = Math.max(9, Math.min(24, (a[2] - a[0]) / 2 + 5)) + Math.sin(t * 4) * 1.5; if (a[2] - a[0] < 26) { g.beginPath(); g.arc(x, y, r, 0, 7); g.lineWidth = 4.5; g.strokeStyle = "#1b2a41"; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = "#ffd34d"; g.stroke(); }
       g.font = '400 13px "Lilita One",system-ui,sans-serif'; const an = g.measureText(e.nombre).width + 16, X = Math.max(an / 2 + 5, Math.min(w - an / 2 - 5, x)), arriba = y - (a[2] - a[0] < 26 ? r + 14 : 14), bajo = y + (a[2] - a[0] < 26 ? r : (Math.min(h, a[3]) - Math.max(0, a[1])) / 2) + 16, tapa = X + an / 2 > w - 62 && arriba < 74, Y = arriba < 16 || tapa ? bajo : arriba; g.beginPath(); g.roundRect(X - an / 2, Y - 11, an, 21, 9); g.fillStyle = "#fff8e6"; g.fill(); g.lineWidth = 2; g.strokeStyle = "#1b2a41"; g.stroke(); rot(e.nombre, X, Y + 4.4, 13, "#1b2a41", ""); }
     // Bolita del mundo: enseña dónde está este mar
-    const R = o.mini ? 19 : 25, gx = w - R - 7, gy = R + 7, [l0, f0] = m.centro, gr = Math.PI / 180, esf = (lo, la) => { const dl = (lo - l0) * gr, f = la * gr, c0 = f0 * gr, z = Math.sin(c0) * Math.sin(f) + Math.cos(c0) * Math.cos(f) * Math.cos(dl); let x = Math.cos(f) * Math.sin(dl), y = Math.cos(c0) * Math.sin(f) - Math.sin(c0) * Math.cos(f) * Math.cos(dl); if (z < 0) { const n = Math.hypot(x, y) || 1; x /= n; y /= n; } return [gx + x * R, gy - y * R]; };
-    g.save(); g.beginPath(); g.arc(gx, gy, R, 0, 7); g.fillStyle = "#2f9cc6"; g.fill(); g.lineWidth = 5; g.strokeStyle = "#1b2a41"; g.stroke(); g.lineWidth = 2; g.strokeStyle = "#fff8e6"; g.stroke(); g.clip(); MUNDO.forEach(f => { trazo(g, f, esf); g.fillStyle = "#a9d977"; g.fill(); }); const [mx, my] = esf(l0, f0); g.beginPath(); g.arc(mx, my, 4 + Math.sin(t * 4) * .8, 0, 7); g.fillStyle = "#e8502c"; g.fill(); g.lineWidth = 1.5; g.strokeStyle = "#fff"; g.stroke(); g.restore();
+    const R = o.mini ? 19 : 25, gx = w - R - 7, gy = R + 7, [l0, f0] = m.bola || m.centro, gr = Math.PI / 180, cara = ([lo, la]) => Math.sin(f0 * gr) * Math.sin(la * gr) + Math.cos(f0 * gr) * Math.cos(la * gr) * Math.cos((lo - l0) * gr) > 0, esf = (lo, la) => { const dl = (lo - l0) * gr, f = la * gr, c0 = f0 * gr, z = Math.sin(c0) * Math.sin(f) + Math.cos(c0) * Math.cos(f) * Math.cos(dl); let x = Math.cos(f) * Math.sin(dl), y = Math.cos(c0) * Math.sin(f) - Math.sin(c0) * Math.cos(f) * Math.cos(dl); if (z < 0) { const n = Math.hypot(x, y) || 1; x /= n; y /= n; } return [gx + x * R, gy - y * R]; };
+    g.save(); g.beginPath(); g.arc(gx, gy, R, 0, 7); g.fillStyle = "#2f9cc6"; g.fill(); g.lineWidth = 5; g.strokeStyle = "#1b2a41"; g.stroke(); g.lineWidth = 2; g.strokeStyle = "#fff8e6"; g.stroke(); g.clip(); MB.TIERRAS_LEJOS.forEach(f => { if (!f.some(cara)) return; trazo(g, f, esf); g.fillStyle = f.every(q => q[1] < -60) ? "#f1f7fb" : "#a9d977"; g.fill(); }); const [mx, my] = esf(...m.centro); g.beginPath(); g.arc(mx, my, 4 + Math.sin(t * 4) * .8, 0, 7); g.fillStyle = "#e8502c"; g.fill(); g.lineWidth = 1.5; g.strokeStyle = "#fff"; g.stroke(); g.restore();
   };
-  // El Atlántico entero, con los mares abiertos y cerrados. o.cam = [lon, lat, ancho en grados]; o.viaje = 0 a 1, por dónde va el barco
-  const RUTA = [[-75, 15], [-67.6, 18.6], [-52, 26], [-28, 34], [-9, 35.9], [-5.6, 35.95], [-1, 36.4], [6, 38.6], [11.4, 37.6], [18, 35.6]];
-  MB.enRuta = k => { const L = RUTA.slice(1).map((q, i) => Math.hypot(q[0] - RUTA[i][0], q[1] - RUTA[i][1])), n = L.reduce((a, b) => a + b, 0) * Math.max(0, Math.min(1, k)); let s = 0; for (let i = 0; i < L.length; i++) { if (s + L[i] >= n || i === L.length - 1) { const u = Math.min(1, (n - s) / L[i]); return [RUTA[i][0] + (RUTA[i + 1][0] - RUTA[i][0]) * u, RUTA[i][1] + (RUTA[i + 1][1] - RUTA[i][1]) * u]; } s += L[i]; } };
+  // La vuelta al mundo: por dónde navega el barco de un mar al siguiente, en el orden de MB.MARES. La longitud no salta al pasar de 180: así el barco cruza el Pacífico sin dar la vuelta
+  // sitio = [lon, lat, medio ancho, medio alto, nombre encima]: el óvalo del mapa. cam = [lon, lat, ancho]: la cámara al llegar
+  const lugar = (k, sitio, cam) => { if (MB.MARES[k]) Object.assign(MB.MARES[k], { sitio, cam }); };
+  lugar("caribe", [-74.5, 15, 13.5, 7], [-74.5, 16, 40]); lugar("mediterraneo", [17.5, 36.4, 19.5, 6.4, 1], [17, 37, 48]); lugar("rojo", [38.6, 20.6, 7.4, 9.4], [38, 21, 38]);
+  lugar("arabigo", [64, 16, 9, 7.4], [64, 16, 44]); lugar("coral", [153, -17, 9, 8], [153, -17, 50]); lugar("japon", [134.5, 39.8, 6.4, 5.4], [134.5, 39.5, 36]); lugar("bering", [181, 57.6, 13, 5.4], [181, 58, 58]);
+  lugar("barents", [39, 74, 14, 4.4], [38, 73.4, 54]); lugar("norte", [3.2, 56.6, 5.6, 4.6], [3, 56.5, 34]); lugar("antartida", [-44, -68.5, 15, 5], [-44, -67, 64]);
+  const TRAMOS = {
+    caribe: [[-75, 15]],
+    mediterraneo: [[-67.6, 18.6], [-52, 26], [-28, 34], [-9, 35.9], [-5.6, 35.95], [-1, 36.4], [6, 38.6], [11.4, 37.6], [18, 35.6]],
+    rojo: [[25.5, 33.6], [31, 32.2], [32.4, 31.2], [32.5, 29.9], [33.6, 28], [35.6, 25], [38, 20.8]],
+    arabigo: [[41.4, 15], [43.3, 12.5], [47, 12.1], [52, 13.2], [58, 14.6], [64, 15.5]],
+    coral: [[70, 9], [79, 4.6], [90, 6.2], [95, 6.6], [98.4, 5.2], [100.4, 3], [103.6, 1.1], [105.6, .4], [108.9, -1.8], [109.6, -4.6], [113, -5.8], [119, -7.4], [125.5, -7.1], [129, -8.9], [134, -10.2], [141, -10.4], [142.6, -10.3], [144.6, -11.6], [152, -16]],
+    japon: [[161, -14], [167.5, -7], [165, 6], [152, 21], [139, 29.5], [131, 30], [128.2, 33], [130, 35.4], [134.5, 39.4]],
+    bering: [[139.6, 41.1], [140.5, 41.33], [140.95, 41.65], [142, 41.5], [150, 44.5], [162, 50], [172, 55.5], [181, 57.5]],
+    barents: [[186.5, 62.6], [187.4, 64.4], [191, 66], [190, 69.6], [181, 72.4], [160, 74], [148, 76.8], [137, 77.1], [114, 77.5], [104, 77.95], [96, 77.6], [84, 77.8], [66, 77.6], [52, 75.4], [39, 73.6]],
+    norte: [[25, 72.4], [13, 69.4], [5, 64], [2.4, 60], [3, 56.6]],
+    antartida: [[2.4, 51.9], [1.6, 51.05], [-1, 50.1], [-6.5, 48.6], [-13, 43], [-20, 30], [-24, 12], [-23, -8], [-27, -32], [-32.5, -54], [-41, -67]] };
+  const RUTA = [], fin = {}; for (const k in MB.MARES) { RUTA.push(...TRAMOS[k]); fin[k] = RUTA.length - 1; }
+  const LARGO = [0]; RUTA.slice(1).forEach((q, i) => LARGO.push(LARGO[i] + Math.hypot(q[0] - RUTA[i][0], q[1] - RUTA[i][1]))); const TOTAL = LARGO[LARGO.length - 1] || 1;
+  MB.enRuta = k => { const n = TOTAL * Math.max(0, Math.min(1, k)); let i = 1; while (i < RUTA.length - 1 && LARGO[i] < n) i++; const u = (n - LARGO[i - 1]) / (LARGO[i] - LARGO[i - 1]); return [RUTA[i - 1][0] + (RUTA[i][0] - RUTA[i - 1][0]) * u, RUTA[i - 1][1] + (RUTA[i][1] - RUTA[i - 1][1]) * u]; };
+  // Dónde para el barco en cada mar, de 0 a 1 a lo largo de la ruta
+  MB.PARADA = Object.fromEntries(Object.keys(fin).map(k => [k, LARGO[fin[k]] / TOTAL]));
+  // Cámara para ver el camino entero entre dos mares: [longitud, latitud, grados de ancho]
+  MB.camaraRuta = (a, b, forma = 1.58) => { const [i, j] = [fin[a], fin[b]].sort((x, y) => x - y), P = [...RUTA.slice(i, j + 1), ...[a, b].flatMap(k => { const [lo, la, rx, ry] = MB.MARES[k].sitio; return [[lo - rx, la - ry], [lo + rx, la + ry]]; })], X = P.map(q => q[0]), Y = P.map(q => q[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y); const an = Math.min(330, Math.max(40, (x1 - x0) * 1.12 + 6, (y1 - y0) * 1.18 * forma * 1.26 + 6)); return [(x0 + x1) / 2, (y0 + y1) / 2 + an * .035, an]; }; // un poco más de sitio arriba, para que quepa la vela
+  // o.cam = [lon, lat, ancho]; o.barco = 0 a 1, por dónde va; o.viaje = [de, a]: el trozo de ruta ya hecho
   MB.dibujaMundo = (g, w, h, t, o) => {
-    const [lo, la, an] = o.cam, e = w / an, px = (a, b) => [(a - lo) * e + w / 2, (la - b) * e * 1.18 + h / 2], F = '"Lilita One",system-ui,sans-serif';
-    const mar = g.createLinearGradient(0, 0, 0, h); mar.addColorStop(0, "#2a86b8"); mar.addColorStop(1, "#36b3c6"); g.fillStyle = mar; g.fillRect(0, 0, w, h); g.lineJoin = g.lineCap = "round";
-    g.strokeStyle = "#ffffff2e"; g.lineWidth = 1.2; for (let i = 0; i < 40; i++) { const x = (i * 71.3 + Math.sin(t * .8 + i) * 4) % w, y = (i * 43.7) % h; g.beginPath(); g.moveTo(x - 6, y); g.quadraticCurveTo(x - 3, y - 3, x, y); g.quadraticCurveTo(x + 3, y - 3, x + 6, y); g.stroke(); }
-    [[8, "#c9f6ee55"], [3, "#1b2a41"]].forEach(([l, c]) => MB.TIERRAS.forEach(f => { trazo(g, f, px); g.lineWidth = l; g.strokeStyle = c; g.stroke(); })); MB.TIERRAS.forEach((f, i) => { trazo(g, f, px); g.fillStyle = ["#a9d071", "#b9d67c", "#9fc968"][i % 3]; g.fill(); });
-    const sitios = { caribe: [-74.5, 15, 13.5, 7], mediterraneo: [17.5, 36.4, 19.5, 6.4] };
-    for (const k in sitios) { const [a, b, rx, ry] = sitios[k], [x, y] = px(a, b), ab = o.abre && o.abre[k] !== undefined ? o.abre[k] : 1, X = rx * e, Y = ry * e * 1.18;
+    const [lo, la, an] = o.cam, puestos = [], orden = [...new Set([...(o.foco || []), ...Object.keys(MB.MARES)])], F = '"Lilita One",system-ui,sans-serif', [e, px] = MB.mundo.fondo(g, w, h, t, { lon: lo, lat: la, an });
+    for (const k of orden) { const [a, b, rx, ry, sube] = MB.MARES[k].sitio, [x, y] = px(a, b), ab = o.abre && o.abre[k] !== undefined ? o.abre[k] : 1, X = Math.max(11, rx * e), Y = Math.max(9, ry * e * 1.18); if (x + X * 1.4 < 0 || x - X * 1.4 > w || y + Y * 1.4 < 0 || y - Y * 1.4 > h) continue;
       if (ab > 0) { g.globalAlpha = ab; g.setLineDash([7, 6]); g.lineDashOffset = -t * 9; g.lineWidth = 3; g.strokeStyle = "#ffd34d"; g.beginPath(); g.ellipse(x, y, X * (1 + (1 - ab) * .4), Y * (1 + (1 - ab) * .4), 0, 0, 7); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
-      if (ab < 1) for (let i = 0; i < 26; i++) { const q = i * 2.4, r = Math.sqrt(i / 26), lejos = 1 + ab * 1.6; g.globalAlpha = (1 - ab) * .93; g.fillStyle = i % 3 ? "#f4f7fa" : "#dfe8ef"; g.beginPath(); g.arc(x + Math.cos(q) * r * X * lejos + Math.sin(t * .7 + i) * 2, y + Math.sin(q) * r * Y * 1.15 * lejos, (3.1 + i % 4 * .5) * e * .92, 0, 7); g.fill(); } g.globalAlpha = 1;
-      if (o.rotulos !== false) { const n = MB.MARES[k].corto, tam = Math.min(17, 12 + e * .7), yy = y + Y + tam + 3; g.font = `400 ${tam}px ${F}`; g.textAlign = "center"; g.lineWidth = tam * .3; g.strokeStyle = "#1b2a41"; const s = ab < .5 ? "¿?" : n, yo = ab < .5 ? y + tam * .36 : yy; g.strokeText(s, x, yo); g.fillStyle = ab < .5 ? "#ffd34d" : "#fff"; g.fillText(s, x, yo); } }
-    if (o.viaje !== undefined) { g.setLineDash([2, 8]); g.lineWidth = 4; g.strokeStyle = "#fff8e6"; g.beginPath(); const N = 60; for (let i = 0; i <= N; i++) { const k = i / N; if (k > o.viaje) break; const [x, y] = px(...MB.enRuta(k)); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.setLineDash([]); }
-    if (o.barco !== undefined) { const [x, y] = px(...MB.enRuta(o.barco)); MB.pincel.con(g, () => { g.save(); g.translate(x, y + Math.sin(t * 3) * 1.5); g.rotate(Math.sin(t * 2.2) * .05); g.scale(-1, 1); if (MB.arte.hay("velero")) MB.arte.pon("velero", 0, 9, 46, .5, 1); g.restore(); }); }
+      if (ab < 1) for (let i = 0; i < 26; i++) { const q = i * 2.4, r = Math.sqrt(i / 26), lejos = 1 + ab * 1.6; g.globalAlpha = (1 - ab) * .93; g.fillStyle = i % 3 ? "#f4f7fa" : "#dfe8ef"; g.beginPath(); g.arc(x + Math.cos(q) * r * X * lejos + Math.sin(t * .7 + i) * 2, y + Math.sin(q) * r * Y * 1.15 * lejos, (X + Y) * (.16 + i % 4 * .025), 0, 7); g.fill(); } g.globalAlpha = 1;
+      if (o.rotulos !== false) { const n = MB.MARES[k].corto, tam = Math.min(17, 12 + e * .7), yy = sube ? y - Y - 6 : y + Y + tam + 3; g.font = `400 ${tam}px ${F}`; g.textAlign = "center"; g.lineJoin = "round"; g.lineWidth = tam * .3; g.strokeStyle = "#1b2a41"; const s = ab < .5 ? "¿?" : n, yo = ab < .5 ? y + tam * .36 : yy, m = g.measureText(s).width / 2 + 4, xo = Math.abs(x - w / 2) < w / 2 ? Math.max(m, Math.min(w - m, x)) : x; if (puestos.some(q => Math.abs(q[0] - xo) < q[2] + m - 2 && Math.abs(q[1] - yo) < tam)) continue; puestos.push([xo, yo, m]); g.strokeText(s, xo, yo); g.fillStyle = ab < .5 ? "#ffd34d" : "#fff"; g.fillText(s, xo, yo); } }
+    if (o.viaje !== undefined) { g.setLineDash([2, 8]); g.lineWidth = 4; g.strokeStyle = "#fff8e6"; g.lineCap = "round"; g.beginPath(); const N = 90; for (let i = 0; i <= N; i++) { const k = o.viaje[0] + (o.viaje[1] - o.viaje[0]) * i / N, [x, y] = px(...MB.enRuta(k)); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.setLineDash([]); }
+    if (o.barco !== undefined) { const [x, y] = px(...MB.enRuta(o.barco)), s = o.viaje && o.viaje[1] < o.viaje[0] ? -1 : 1, iz = (MB.enRuta(o.barco + .004)[0] - MB.enRuta(o.barco - .004)[0]) * s < 0; MB.pincel.con(g, () => { g.save(); g.translate(x, y + Math.sin(t * 3) * 1.5); g.rotate(Math.sin(t * 2.2) * .05); g.scale(iz ? 1 : -1, 1); if (MB.arte.hay("velero")) MB.arte.pon(MB.arte.mar("velero"), 0, 9, 46, .5, 1); g.restore(); }); }
   };
   // País que hay en un punto del mapa, o el más cercano si se toca al lado
   MB.paisEn = (x, y, w, h) => {

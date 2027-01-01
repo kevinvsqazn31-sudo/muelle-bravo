@@ -10,7 +10,7 @@
     coleccion: { raros: {}, aves: {}, jefes: {}, cobradas: {} }, rarosNuevos: [], barriles: [], barrilT: 9, efectos: {}, clima: "sol", vencidos: 0, leccion: -1, visto: {}, cuentas: {}, medallas: {}, adornos: {}, porVer: { peces: [], raros: [], medallas: [] },
     coronas: [], nuevas: [], mejoras: MB.SIN_MEJORAS(), traje: "clasico", trajes: ["clasico"], ayudanteOn: true, suave: false,
     jug: { x: 170, y: 440, dir: 1, anda: false, fase: 0, carga: 0, gesto: "", gt: 0 },
-    mar: "caribe", obras: { caribe: 0, mediterraneo: 0 }, albumes: { caribe: [0, 0, 0, 0], mediterraneo: [0, 0, 0, 0] }, tibs: [], reto: null, puntos: 0, racha: 0, total: 0, record: 0,
+    mar: "caribe", obras: Object.fromEntries(Object.keys(MB.MARES).map(k => [k, 0])), albumes: Object.fromEntries(Object.keys(MB.MARES).map(k => [k, [0, 0, 0, 0]])), tibs: [], reto: null, puntos: 0, racha: 0, total: 0, record: 0,
     red: { est: "lista", x: 0, y: 0, tx: 0, ty: 0, t: 0, rota: 0, presos: [], alto: 0, raro: -1 },
     peces: [], clientes: [], vuelos: [], particulas: [], ondas: [], textos: [], raciones: 0, mesa: [0, 0, 0, 0], bandeja: [0, 0, 0, 0], corte: [], caja: 0, destino: null,
     apuntando: null, compra: { clave: null, t: 0 }, saltos: { mesa: 0, servir: 0, caja: 0, red: 0, gato: 0 }, efecto: null, nico: { t: 0, texto: "", visto: 0, x: 22, y: 404, dir: 1, fase: 0, anda: false, tarea: "", carga: [0, 0, 0, 0] }, huellas: []
@@ -57,8 +57,9 @@
         for (const [k, tope] of [["cuentas", 1e12], ["medallas", 3], ["visto", 1e6]]) { p[k] = {}; const c = nuevo[k]; if (c && typeof c === "object") for (const q in c) if (Number.isFinite(c[q]) && c[q] > 0 && (k !== "medallas" || MB.LOGROS[q])) p[k][q] = Math.min(tope, c[q]); } if (!nuevo.cuentas) p.sembrar = true; if (p.dia > 1 || p.xp > 0) p.visto.leccion = 1;
         p.trajes = ["clasico", ...(Array.isArray(nuevo.trajes) ? nuevo.trajes.filter(t => t !== "clasico" && MB.TRAJES[t]) : [])]; for (const k in MB.TRAJES) if (MB.TRAJES[k].nivel <= MB.nivelDe(p.xp).n && !p.trajes.includes(k)) p.trajes.push(k);
         p.traje = p.trajes.includes(nuevo.traje) ? nuevo.traje : "clasico"; const al = nuevo.albumes || { caribe: nuevo.album }, ob = nuevo.obras || { caribe: p.dia - 1 }; // las partidas de antes estrenan su muelle según los días ganados
-        for (const k in MB.MARES) { if (Array.isArray(al[k])) p.albumes[k] = p.albumes[k].map((_, i) => Math.max(0, num(al[k][i], 0))); p.obras[k] = Math.max(0, Math.floor(num(ob[k], 0))); }
-        p.avisaMar = !nuevo.obras && p.dia > 6; p.total = Math.max(0, num(nuevo.total, 0)); p.record = Math.max(0, num(nuevo.record, 0)); p.mar = MB.MARES[nuevo.mar] && MB.abierto(nuevo.mar) ? nuevo.mar : "caribe"; p.ayudanteOn = nuevo.ayudanteOn !== false; p.suave = !!nuevo.suave;
+        for (const k in MB.MARES) { p.albumes[k] = [0, 0, 0, 0].map((_, i) => Array.isArray(al[k]) ? Math.max(0, num(al[k][i], 0)) : 0); p.obras[k] = Math.max(0, Math.floor(num(ob[k], 0))); }
+        // avisaMar: mares que no existían en su partida y ya le tocan; se avisa al ganar
+        p.avisaMar = Object.keys(MB.MARES).filter(k => MB.MARES[k].tras && !(k in ob) && MB.abierto(k)); p.total = Math.max(0, num(nuevo.total, 0)); p.record = Math.max(0, num(nuevo.record, 0)); p.mar = MB.MARES[nuevo.mar] && MB.abierto(nuevo.mar) ? nuevo.mar : "caribe"; p.ayudanteOn = nuevo.ayudanteOn !== false; p.suave = !!nuevo.suave;
         MB.sonido.ajustes.musica = nuevo.musica !== false; MB.sonido.ajustes.efectos = nuevo.efectos !== false;
       } else if (viejo) {
         p.dia = Math.max(1, Math.floor(num(viejo.day, 1))); p.banco = Math.max(0, num(viejo.bank, 0));
@@ -100,16 +101,18 @@
   const enZona = f => f.x > -30 && f.x < W + 30; // en una tableta hay peces fuera de esta zona, pero no cuentan
   MB.nuevoDia = () => {
     { const g = !!p.puerto; p.puerto = MB.puerto(); if (g !== p.puerto) MB.ponCampo(); p.vuelo = 0; p.lanzadas = []; }
-    p.juego = MB.juegoFijo || "normal"; p.eterno = p.juego === "calma" || p.juego === "sinfin"; p.seg = 0; p.vencidos = 0; p.leccion = -1; p.clima = MB.climaFijo || (p.juego === "normal" && !MB.ensayo ? MB.climaDelDia(p.dia) : "sol"); Object.assign(p, { barriles: [], barrilT: p.juego === "torneo" ? 6 : rnd(7, 13), efectos: {}, porVer: { peces: [], raros: [], medallas: [] } }); p.regla = p.juego === "reto" ? MB.retoDiario().clave : "";
+    p.juego = MB.juegoFijo || "normal"; p.eterno = p.juego === "calma" || p.juego === "sinfin"; p.seg = 0; p.vencidos = 0; p.leccion = -1; p.ayudaHoy = p.juego === "normal" && !MB.ensayo ? MB.ayudaDia() : 0; p.clima = MB.climaFijo || (p.juego === "normal" && !MB.ensayo ? MB.climaDelDia(p.dia) : "sol"); Object.assign(p, { barriles: [], barrilT: p.juego === "torneo" ? 6 : rnd(7, 13), efectos: {}, porVer: { peces: [], raros: [], medallas: [] } }); p.regla = p.juego === "reto" ? MB.retoDiario().clave : "";
     Object.assign(p, { tiempo: p.juego === "aves" || p.juego === "torneo" ? 60 : DIA, ventas: 0, meta: Math.round(MB.metaDelDia(p.juego === "reto" ? D() : p.dia) * (p.juego === "reto" ? .9 : 1) / 10) * 10, espantadas: 0, rarosNuevos: [], aves: [], resumen: null, jefe: null, enfados: 0, temblor: 0, pausa: 0, raciones: 0, mesa: [0, 0, 0, 0], bandeja: [0, 0, 0, 0], corte: [], caja: 0, puntos: 0, racha: 0, reto: MB.retoFijo !== undefined ? MB.retoFijo : p.juego === "normal" ? MB.retoDelDia(p.dia) : p.regla === "dos" ? "dos" : null, destino: null, apuntando: null, clientes: [], vuelos: [], particulas: [], ondas: [], coronas: [], nuevas: [], textos: [], efecto: null });
     Object.assign(p.jug, { x: 170, y: 440, carga: 0, anda: false, gesto: "" });
     if (p.reto && RETO().meta) p.meta = Math.round(p.meta * (RETO().meta - Math.min(.14, Math.max(0, p.dia - 100) * .002)) / 10) * 10; // de los 100 días en adelante, dos tiburones piden algo menos
-    MB.preparaPuerto(); const mas = MB.conPuerto() ? MB.GRAN.tiburones : 0; if (mas) p.meta = Math.round(p.meta * MB.GRAN.meta / 10) * 10;
+    MB.preparaPuerto(); const mas = MB.conPuerto() ? MB.GRAN.tiburones : 0; if (mas) p.meta = Math.round(p.meta * MB.GRAN.meta / 10) * 10; if (p.ayudaHoy) { p.meta = Math.round(p.meta * (1 - p.ayudaHoy) / 10) * 10; if (!MB.climaFijo && (p.clima === "viento" || p.clima === "niebla")) p.clima = "sol"; }
     p.tibs = Array.from({ length: p.juego === "calma" || p.juego === "aves" ? 0 : RETO().tiburones + mas }, (_, i) => Object.assign(tiburon(i), { furia: Math.min(.85, RETO().furia + Math.min(.3, (D() - 1) * .03)) }));
     if (RETO().jefe) { const v = RETO().jefe === "tiburon" ? 9 + Math.min(9, Math.floor(p.dia / 10)) : 10 + Math.min(20, Math.floor(p.dia / 5)); p.jefe = { tipo: RETO().jefe, vida: v, max: v, fin: false, t: 0 }; if (p.jefe.tipo === "tiburon") p.tib.jefe = true; }
     if (p.juego === "torneo") MB.jefeTorneo(0); Object.assign(p.red, { est: "lista", presos: [], raro: -1, barril: null }); p.ola = { espera: p.juego === "aves" ? 2 : rnd(12, 16), n: 0 }; if (p.juego === "aves") { p.mesa = [10, 10, 10, 0]; contar(); } if (MB.prepararEquipo) MB.prepararEquipo(); p.compra = { clave: null, t: 0 };
     lances = []; llegaT = 1; ayudaT = 3; avisado = false; p.peces = Array.from({ length: 52 }, () => pez(false)); { const { x0, x1 } = MB.campo, fuera = Math.round(52 * (x1 - x0 - W) / W); for (let i = 0; i < fuera; i++) { const f = pez(false), q = rnd(0, x1 - x0 - W); f.x = q < -x0 ? x0 + q : W + q + x0; p.peces.push(f); } }
   };
+
+  MB.ayudaDia = () => { const n = (p.cuentas.fallos || 0) - MB.AYUDA.desde + 1; return n > 0 ? Math.min(MB.AYUDA.tope, n * MB.AYUDA.baja) : 0; }; // cuánto baja la meta por las veces que se ha perdido este día
 
   // ---- Pesca
   MB.lanzar = (x, y, porAyudante) => {
@@ -143,7 +146,7 @@
       if (m) {
         r.est = "rota"; r.rota = r.dura = r.ayuda ? 2.5 : 4; p.tibs.forEach(s => { s.descanso = 3.2 + s.i * 1.6; s.aviso = 0; }); m.muerde = .6; m.furia = Math.max(0, m.furia - .45); m.loco = 0; golpe(.8, .1); pierdeRacha();
         chispas(r.x, r.y, "#e9fbff", 30, { ancho: 20, v1: 240 }); chispas(r.x, r.y, "#f0dfae", 14, { tipo: "cuerda", v1: 200, vida: 1.1 }); onda(r.x, r.y, R * 1.2);
-        r.raro = -1; MB.sueltaDeRed(r); texto(r.x, r.y - 30, "¡El tiburón rompió la red!", "#ffd0c9"); toca.tiburon();
+        r.raro = -1; MB.sueltaDeRed(r); texto(r.x, r.y - 30, MB.mar().rompe || "¡El tiburón rompió la red!", "#ffd0c9"); toca.tiburon();
         r.presos.forEach(f => { f.x = r.x + rnd(-20, 20); f.y = clamp(r.y + rnd(-20, 20), 86, ORILLA - 28); f.vx = (Math.random() < .5 ? -1 : 1) * 90; p.peces.push(f); }); r.presos = [];
       } else if (k >= 1) {
         const n = r.presos.length, cuenta = [0, 0, 0, 0]; if (r.barril) { const b = r.barril; r.barril = null; p.barriles = p.barriles.filter(q => q !== b); MB.abreBarril(b.tipo, POS.red.x + 20, POS.red.y - 20); } r.presos.forEach(f => { if (!p.album[f.tipo] && !MB.ensayo) p.nuevas.push(f.tipo); cuenta[f.tipo]++; p.album[f.tipo]++; });
@@ -264,7 +267,7 @@
     p.temblor = Math.max(0, p.temblor - dt * 1.9); p.brinco = Math.max(0, (p.brinco || 0) - dt * 3); for (const k in p.saltos) p.saltos[k] = Math.max(0, p.saltos[k] - dt * 4.5);
     p.jug.bote = Math.max(0, (p.jug.bote || 0) - dt * 7); p.ondas = p.ondas.filter(o => (o.t += dt / o.d) < 1); p.coronas = p.coronas.filter(o => (o.t += dt / .75) < 1);
     p.particulas = p.particulas.filter(a => { a.vida -= dt; a.x += a.vx * dt; a.y += a.vy * dt; a.vy += a.g * dt; a.giro += dt * 5; if (a.tipo === "pluma") a.vx *= 1 - dt * 2; return a.vida > 0; });
-    p.textos = p.textos.filter(a => { a.vida -= dt; a.y -= 26 * dt; return a.vida > 0; });
+    p.textos = p.textos.filter(a => { a.vida -= dt; if (!a.fijo) a.y -= 26 * dt; return a.vida > 0; });
   };
   MB.actualizar = dt => {
     if (p.modo !== "juega") return;
@@ -299,7 +302,7 @@
     if (!MB.ensayo) MB.cuenta("puntos", p.puntos);
     if (m === "normal") {
       if (p.barcos.llenos) R.extra.push(`Barcos llenos: ${p.barcos.llenos}. Pagaron $${p.barcos.dinero}`);
-      if (!MB.ensayo) { if (gana && MB.estrellas() === 3) MB.cuenta("estrellas"); p.cuentas.racha = gana ? (p.cuentas.racha || 0) + 1 : 0; p.cuentas.seguidos = Math.max(p.cuentas.seguidos || 0, p.cuentas.racha); }
+      if (!MB.ensayo) { if (gana && MB.estrellas() === 3) MB.cuenta("estrellas"); p.cuentas.racha = gana ? (p.cuentas.racha || 0) + 1 : 0; p.cuentas.fallos = gana ? 0 : (p.cuentas.fallos || 0) + 1; p.cuentas.seguidos = Math.max(p.cuentas.seguidos || 0, p.cuentas.racha); }
       if (gana) { p.dia++; p.obras[p.mar]++; MB.cuenta("dias"); MB.ganaXP(30 + 12 * MB.estrellas() + Math.min(60, d)); if (MB.sumaCofre()) R.cofre = true; } else MB.ganaXP(10);
     } else if (m === "reto") { if (gana && !MB.ensayo && p.retoHecho !== MB.hoy()) { const q = MB.premioReto(); p.retoHecho = MB.hoy(); p.banco += q.monedas; MB.ganaXP(q.xp); R.extra.push(`Premio del reto: +$${q.monedas}`); if (MB.sumaCofre()) R.cofre = true; } }
     else if (m === "sinfin") { const s = Math.floor(p.seg); R.marca = s > p.records.sinfin; if (R.marca) p.records.sinfin = s; MB.ganaXP(Math.min(150, s * .35)); }

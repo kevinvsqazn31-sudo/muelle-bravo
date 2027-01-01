@@ -52,7 +52,7 @@
       const b = nuevo(17 * S, 26 * S), h = b.getContext("2d"); h.scale(S, S); h.translate(14.5, 13); B.con(h, () => { shape(k.cola, hg(-12, 1, k.tinte[0], k.tinte[1]), 1.3); if (i === 2) shape("M-10 -9 Q-7 -2 -7 0 Q-7 2 -10 9", null, 1.7, "#2a141c"); shape("M-2 -.8 L-9 -7 M-2 -.6 L-8 -4.6 M-2 -.3 L-7 -2.2 M-2 .3 L-7 2.2 M-2 .6 L-8 4.6 M-2 .8 L-9 7", null, .4, "#00000044"); shape("M-2 -.7 L-8.4 -5.8 M-2 .7 L-8.4 5.8", null, .4, "#ffffff88"); }); colas.push(b);
     });
   }
-  const pez = MB.pez = (x, y, s, tipo, dir, t, rot = 0, a = 1) => { const g = c.globalAlpha; if (A.hay("pez0")) { c.save(); c.translate(x, y); c.rotate(rot); c.scale(dir * s, s); c.globalAlpha = g * a; A.nada(A.mar("pez" + tipo), -2, 0, (MB.mar().sufijo ? [47, 45, 40, 58] : [46, 43, 44, 49])[tipo], .5, .5, t * 9 + x * .08, .13); c.restore(); return; } c.save(); c.translate(x, y); c.rotate(rot); c.scale(dir * s, s); c.globalAlpha = g * a; c.save(); c.translate(-11.8, 0); c.scale(.76 + .26 * Math.sin(t * 9 + x * .08), 1); c.drawImage(colas[tipo], -14.5, -13, 17, 26); c.restore(); c.drawImage(peces[tipo], -16, -15, 36, 30); c.restore(); };
+  const pez = MB.pez = (x, y, s, tipo, dir, t, rot = 0, a = 1) => { const g = c.globalAlpha; if (A.hay("pez0")) { c.save(); c.translate(x, y); c.rotate(rot); c.scale(dir * s, s); c.globalAlpha = g * a; A.nada(A.mar("pez" + tipo), -2, 0, (MB.mar().anchos && A.mar("pez0") !== "pez0" ? MB.mar().anchos : MB.mar().sufijo === "m" ? [47, 45, 40, 58] : [46, 43, 44, 49])[tipo], .5, .5, t * 9 + x * .08, .13); c.restore(); return; } c.save(); c.translate(x, y); c.rotate(rot); c.scale(dir * s, s); c.globalAlpha = g * a; c.save(); c.translate(-11.8, 0); c.scale(.76 + .26 * Math.sin(t * 9 + x * .08), 1); c.drawImage(colas[tipo], -14.5, -13, 17, 26); c.restore(); c.drawImage(peces[tipo], -16, -15, 36, 30); c.restore(); };
 
   // Luz del sol en el agua: textura que se repite
   function hacerLuzAgua() {
@@ -67,7 +67,7 @@
   }
   // Fondo pintado: cielo, mar y arena salen de la lámina, encajados con el horizonte y la orilla del juego
   function fondoPintado() {
-    const { x0, x1, y0, y1 } = V, an = x1 - x0, I = A.img[MB.mar().playa], iw = I.width, ih = I.height, hz = ih * .0925, or = ih * .389, r = azar(9);
+    const { x0, x1, y0, y1 } = V, an = x1 - x0, I = A.playa(), iw = I.width, ih = I.height, hz = ih * .0925, or = ih * .389, r = azar(9);
     const k = Math.max(1, (HZ - y0) / 76), w = Math.max(400 * k, (SOL() - x0) / .652 + 1, (x1 - SOL()) / .348 + 1), izq = Math.min(x0, SOL() - w * .652); if (an < 470) { c.drawImage(I, 0, 0, iw, hz, izq, HZ - 76 * k, w, 76 * k + .5); c.drawImage(I, 0, hz, iw, or - hz, x0, HZ, an, ORILLA - HZ); c.drawImage(I, 0, or, iw, ih - or, x0, ORILLA - .5, an, y1 - ORILLA + 1); }
     else { // tableta: la lámina va en el centro y a los lados sigue en espejo, sin repetir el sol
       const lamina = (sy, sh, y, h, C, X, izqda, dcha) => {
@@ -82,7 +82,7 @@
   }
   // En una tableta queda playa a los lados del muelle: barca varada, barriles, plantas y terraza
   function adornos() {
-    const n = -V.x0; if (n < 60 || grande) return; const G = (k, x, y, w, giro = 0) => { if (!A.hay(k)) return; softShadow(x + w * .06, y - 2, w * .52, w * .13, .42); c.save(); c.translate(x, y); c.rotate(giro); A.pon(k, 0, 0, w, .5, 1); c.restore(); };
+    const n = -V.x0; if (n < 60 || grande) return; const G = (k, x, y, w, giro = 0) => { k = A.mar(k); if (!A.hay(k)) return; softShadow(x + w * .06, y - 2, w * .52, w * .13, .42); c.save(); c.translate(x, y); c.rotate(giro); A.pon(k, 0, 0, w, .5, 1); c.restore(); };
     if (n < 150) { const x = -n / 2 - 2; G("barril", x - 8, 452, 34); G("soga", x + 16, 466, 30); G("maceta", 400 + n / 2 + 2, 460, 36); return; }
     const a = -n * .52, b = 400 + n * .52; G("barril", a + 62, 404, 38); G("barril", a + 92, 420, 38); G("soga", a + 34, 424, 38); G("bote", a - 26, 520, Math.min(190, n * .62), -.05); G("salvavidas", a + 74, 548, 38);
     G("terraza", b + 6, 470, Math.min(170, n * .56)); G("maceta", b - 86, 404, 42); G("maceta", b + 98, 404, 42); G("cofre", b - 52, 562, 60); G("maceta", b + 96, 560, 42);
@@ -308,6 +308,7 @@
     const ax = p.jug.x, ay = p.jug.y + 32, d = Math.hypot(x - ax, y - ay); for (let i = (t * 44) % 19 + 22; i < d - 12; i += 19) { const X = ax + (x - ax) * i / d, Y = ay + (y - ay) * i / d; el(X, Y, 4.2, 2.8, "#fffdf0", 0, 1.3); } c.globalAlpha = .9; c.lineWidth = 3.6; c.strokeStyle = "#ffd34d"; c.beginPath(); const q = 1 + Math.sin(t * 6) * .07; c.ellipse(x, y, 27 * q, 11 * q, 0, 0, TAU); c.stroke(); c.globalAlpha = 1;
   }
   function guiaTexto(t) {
+    if (p.textos.some(u => u.fijo && u.y > 262)) return; // en pantallas bajas, espera a que se vaya el aviso del día
     const s = MB.parada(), ok = MB.dist(p.jug, s.p) < s.r, w = c.font = `900 14px ${MB.LETRA}`, an = c.measureText(s.nombre).width + (ok ? 34 : 24); let x = SITIO[s.clave].x, y = { red: 296, mesa: 396, servir: 470, caja: 470, barco: 300, grua: 320 }[s.clave] + (p.suave ? 0 : Math.sin(t * 6) * 3); if (s.clave === "mesa") { x = 76; y -= Math.max(0, Math.max(...p.mesa) * 3.7 - 14); }
     if (ok) { x = p.jug.x; y = p.jug.y - (A.lista ? 104 : 98); } x = MB.clamp(x, an / 2 + 6 + (V.gran ? V.x0 : 0), (V.gran ? V.x1 : W) - an / 2 - 6); caja(x - an / 2, y - 13, an, 23, 11, ok ? "#1f9d59" : "#ffd34d", 2.1); if (!ok) shape(`M${Math.round(x) - 7} ${Math.round(y) + 9} h14 l-7 9 z`, "#ffd34d", 1.8); if (ok) shape(`M${Math.round(x - an / 2 + 9)} ${Math.round(y) - 1} l4 4 l7 -8`, null, 3, "#ffffff"); letra(s.nombre, x + (ok ? 8 : 0), y + 4, 14, ok ? "#fff" : INK, 0);
   }
@@ -332,7 +333,7 @@
         if (a.tipo === "moneda" && A.hay("moneda")) { const v = Math.cos(a.giro * 1.6); if (Math.abs(v) < .72) { c.scale(v < 0 ? -1 : 1, 1); A.pon("moneda_lado", 0, 0, 12 * (.45 + Math.abs(v) * .8)); } else A.pon("moneda", 0, 0, 17); if (Math.sin(a.giro * 3) > .8) { c.globalCompositeOperation = "lighter"; el(-3, -4, 4, 4, rg(-3, -4, 4, "#ffffff", "#fff3b800"), 0, 0); c.globalCompositeOperation = "source-over"; } } else if (a.tipo === "corazon" && A.hay("corazon")) A.pon("corazon", 0, 0, 13); else if (a.tipo === "estrella") { c.scale(a.r / 3, a.r / 3); shape("M0 -6 L1.4 -1.4 L6 0 L1.4 1.4 L0 6 L-1.4 1.4 L-6 0 L-1.4 -1.4 Z", a.color, 0); } else if (a.tipo === "moneda") { el(0, 0, 5 * Math.abs(Math.cos(a.giro * 1.6)) + .8, 5, "#ffd34d", 0, 1.3); } else if (a.tipo === "corazon") shape("M0 5 Q-8 -1 -4.4 -5 Q-1.4 -7 0 -3 Q1.4 -7 4.4 -5 Q8 -1 0 5Z", a.color, 1.1); else if (a.tipo === "pluma") shape("M-6 0 Q0 -4 7 0 Q0 4 -6 0Z M-6 0 H5", a.color, .9); else shape("M-6 0 q3 -4 6 0 t6 0", null, 2, a.color); c.restore(); }
     } c.globalAlpha = 1;
   }
-  function textos() { for (const a of p.textos) { const m = V.gran ? String(a.t).length * a.tam * .27 : 0, X = m ? MB.clamp(a.x, Math.min(200, V.x0 + m + 6), Math.max(200, V.x1 - m - 6)) : a.x, e = a.max - a.vida, s = p.suave ? 1 : e < .16 ? .5 + e / .16 * .68 : e < .28 ? 1.18 - (e - .16) / .12 * .18 : 1; c.globalAlpha = Math.min(1, a.vida * 2.4); c.save(); c.translate(X, a.y); c.scale(s, s); letra(a.t, 0, 0, a.tam, a.color, 5); c.restore(); } c.globalAlpha = 1; }
+  function textos() { for (const a of p.textos) { const m0 = String(a.t).length * a.tam * .285, cabe = Math.min(1, (V.x1 - V.x0 - 12) / (2 * m0)), m = m0 * cabe, X = m ? MB.clamp(a.x, Math.min(200, V.x0 + m + 6), Math.max(200, V.x1 - m - 6)) : a.x, e = a.max - a.vida, s = p.suave ? 1 : e < .16 ? .5 + e / .16 * .68 : e < .28 ? 1.18 - (e - .16) / .12 * .18 : 1; c.globalAlpha = Math.min(1, a.vida * 2.4); c.save(); c.translate(X, a.y); c.scale(s * cabe, s * cabe); letra(a.t, 0, 0, a.tam, a.color, 5); c.restore(); } c.globalAlpha = 1; }
   function luces(t) { // los faroles alumbran la madera y dejan un reflejo roto en el agua
     if (nivel < 2) return; const a = .16 + (1 - Math.min(1, Math.max(0, p.tiempo) / 60)) * .5; c.save(); c.globalCompositeOperation = "lighter";
     [128, 388].forEach((x, i) => { c.globalAlpha = a * .55; c.drawImage(halo, x - 85, 300, 170, 92); for (let k = 0; k < 6; k++) { const y = 288 - k * 11, s = Math.sin(t * 2.6 + k * 1.7 + i) * (2 + k * .7); c.globalAlpha = a * (.8 - k * .11); el(x + s, y, 13 - k * 1.3, 1.9, "#ffd98a", 0, 0); } });
@@ -349,7 +350,7 @@
   MB.pintar = t => {
     if (p.modo === "inicio" && A.lista) { portada(); return; } MB.portada.esconde();
     if (V.gran !== !!p.puerto) encuadra(); grande = V.gran; camara(t);
-    const k0 = MB.mar().clave; if (k0 !== marVisto) { marVisto = k0; fondo = capa(pintarFondo); }
+    const k0 = MB.mar().clave + A.mar("faro"); if (k0 !== marVisto) { marVisto = k0; fondo = capa(pintarFondo); }
     const n = MB.nivelMuelle(p.mejoras), o0 = MB.obras(), c0 = `${n}-${o0}-${k0}-${MB.pinturaPuesta()}`; if (c0 !== clave) { clave = c0; nivel = n; obras = o0; muelle = capa(pintarMuelle); }
     B.usar(L); L.setTransform(1, 0, 0, 1, 0, 0); const k = p.modo === "juega" ? p.temblor * p.temblor : 0, sx = Math.sin(t * 51) * 11 * k, sy = Math.sin(t * 69) * 8 * k, pint = i => { L.setTransform(1, 0, 0, 1, sx * V.dpr, sy * V.dpr); lamina(i); mundo(); }, lamina = i => { if (!V.estrecho) { L.drawImage(i, 0, 0, lienzo.width, lienzo.height); return; } const E = V.capa, s = V.dpr * V.esc * E.q; L.drawImage(i, E.q === 1 ? Math.round((V.x0 - E.x0) * s) : (V.x0 - E.x0) * s, 0, lienzo.width * E.q, i.height, 0, 0, lienzo.width, lienzo.height); }, mundo = () => L.setTransform(V.dpr * V.esc, 0, 0, V.dpr * V.esc, (V.ox + sx) * V.dpr, (V.oy + sy) * V.dpr);
     if (k > 0) lamina(fondo); pint(fondo); mar(t); barca(t);

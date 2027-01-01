@@ -7,6 +7,12 @@ MB.arte = (() => {
   // Barra de carga: cada imagen cuenta por lo que pesa. Si una falla, se pide otra vez
   const PESO = { piezas: 26, piezas2: 11, piezas3: 32, piezas4: 2, piezas5: 5, piezas5z: 1, portada: 5, playa: 3, playa_med: 3, tablas: 2, tapa: 20 }; let hecho = 0; A.avanza = n => { hecho += n; const q = document.getElementById("carga"); if (q) q.style.width = Math.min(100, hecho) + "%"; };
   A.espera = Promise.race([Promise.all(["piezas", "piezas2", "piezas3", "piezas4", "piezas5", "piezas5z", "portada", "playa", "playa_med", "tablas"].map(trae)).then(() => { A.lista = true; if (A.tarde) A.tarde(); }), new Promise(s => setTimeout(s, 45000))]).catch(() => {});
+  // Los mares lejanos tienen su propia hoja: se pide al viajar, o con calma cuando el juego ya está en marcha. Mientras llega, se ven las piezas del Caribe
+  const pedidos = {}; A.traeMar = k => { const m = MB.MARES[k]; if (!m || !m.hoja) return Promise.resolve(true); return pedidos[k] || (pedidos[k] = Promise.all([m.hoja, m.playa].map(trae)).then(() => { if (A.llega) A.llega(k); return true; }, () => { delete pedidos[k]; return false; })); };
+  A.tieneMar = k => { const m = MB.MARES[k]; return !m || !m.hoja || !!A.img[m.hoja] && !!A.img[m.playa]; };
+  A.traeMares = async () => { const L = Object.keys(MB.MARES), n = L.indexOf(MB.p.mar); for (const k of L.slice(n, n + 2)) await A.traeMar(k); A.suelta(); };
+  // Los dibujos de los mares que no son este ni el siguiente se sueltan, para no llenar la memoria del móvil. Si hacen falta (álbum, viaje), se piden otra vez
+  A.suelta = () => { const L = Object.keys(MB.MARES), n = L.indexOf(MB.p.mar); L.forEach((k, i) => { const m = MB.MARES[k]; if (!m.hoja || i === n || i === n + 1 || !A.tieneMar(k)) return; delete A.img[m.hoja]; delete A.img[m.playa]; delete pedidos[k]; for (const q of [...cad.keys()]) if (q.replace(/[*]$/, "").replace(/_boca$/, "").endsWith(m.sufijo)) cad.delete(q); }); };
   // Cada pieza se guarda en varios tamaños y se usa el justo, para que en pequeño no haga ruido
   function copias(n, osc) {
     const k = osc ? n + "*" : n; let q = cad.get(k); if (q) return q; const [x, y, w, h, hoja] = R[n], a = lienzo(w, h), g = a.getContext("2d"); if (tintas.has(n)) g.drawImage(tintas.get(n), 0, 0); else g.drawImage(A.img[hoja ? "piezas" + (hoja + 1) : "piezas"], x, y, w, h, 0, 0, w, h);
@@ -25,8 +31,9 @@ MB.arte = (() => {
   };
   function justa(q, w) { const m = c.getTransform(), real = w * Math.hypot(m.a, m.b); let n = 0; while (n + 1 < q.length && q[n + 1].width >= real * .94) n++; return q[n]; }
   A.hoja = n => copias(n)[0]; // la pieza a su tamaño, para quien la deforma
-  A.mar = n => R[n + MB.mar().sufijo] ? n + MB.mar().sufijo : n; // la pieza propia de este mar, si la tiene
-  A.hay = n => A.lista && !!R[n]; A.alto = (n, w) => w * R[n][3] / R[n][2];
+  const hojaDe = n => R[n][4] ? "piezas" + (R[n][4] + 1) : "piezas", esta = n => !!R[n] && !!A.img[hojaDe(n)];
+  A.mar = n => { const z = n + MB.mar().sufijo; return z !== n && esta(z) ? z : n; }; // la pieza propia de este mar, si la tiene
+  A.hay = n => A.lista && esta(n); A.playa = () => A.img[MB.mar().playa] || A.img.playa; A.alto = (n, w) => w * R[n][3] / R[n][2];
   // pon: pieza n con ancho w; el punto (fx, fy) de la pieza cae en (x, y)
   A.pon = (n, x, y, w, fx = .5, fy = .5, osc = false) => { const h = A.alto(n, w); c.drawImage(justa(copias(n, osc), w), x - w * fx, y - h * fy, w, h); return h; };
   A.escala = (n, x, y, k, fx, fy, osc) => A.pon(n, x, y, R[n][2] * k, fx, fy, osc);

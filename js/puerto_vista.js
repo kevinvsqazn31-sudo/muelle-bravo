@@ -115,7 +115,7 @@
   MB.pintaFlechas = t => {
     MB.flechas = []; if (!V.gran || !V.estrecho || p.modo !== "juega" || p.vuelo > 0 || !MB.conPuerto()) return; const par = MB.parada().clave, b = p.barco, g = p.grua, C = V.cam;
     const una = (lado, k, dib, txt, urge) => { const x = lado < 0 ? V.x0 + 27 : V.x1 - 27, y = 512, w = 47, h = 58, aqui = par === k, q = 1 + (aqui || urge ? Math.sin(t * 8) * .05 : 0); c.save(); c.translate(x, y); c.scale(q, q); caja(-w / 2, -h / 2 + 3, w, h, 14, "#1b2a4166", 0); caja(-w / 2, -h / 2, w, h, 14, aqui ? "#ffd34d" : urge ? "#ffd9cf" : "#fff8e6", 2.4); shape(lado < 0 ? "M-17 0 l7 -7 v14 z" : "M17 0 l-7 -7 v14 z", INK, 0); c.save(); c.translate(lado < 0 ? 5 : -5, -7); dib(); c.restore(); letra(txt, 0, 23, 10.4, INK, 0); c.restore(); MB.flechas.push({ x, y, w, h, k }); };
-    const barco = () => { if (A.hay("pesquero")) A.pon("pesquero", 0, 0, 27); if (b.est === "puerto") reloj(12, -12, 6.6, b.queda / b.max); }, gru = () => MB.iconoGrua(1), casa = () => { if (A.hay("mesa")) A.pon("mesa", 0, 0, 28); };
+    const barco = () => { if (A.hay("pesquero")) A.pon(A.mar("pesquero"), 0, 0, 27); if (b.est === "puerto") reloj(12, -12, 6.6, b.queda / b.max); }, gru = () => MB.iconoGrua(1), casa = () => { if (A.hay("mesa")) A.pon("mesa", 0, 0, 28); };
     if (Math.abs(C) < 60) { una(1, "barco", barco, b.est === "puerto" ? `${Math.ceil(b.queda)} s` : b.est === "llega" ? "LLEGA" : "BARCO", b.est === "puerto" && b.queda < 12); una(-1, "grua", gru, g.est === "lista" ? "¡LISTA!" : g.est === "pausa" ? `${Math.ceil(G.descansa - g.t)} s` : "SUBE", false); }
     else una(C > 0 ? -1 : 1, "mesa", casa, "MESA", false);
   };

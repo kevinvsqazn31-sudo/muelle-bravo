@@ -13,7 +13,7 @@
   // ---- XP y nivel de jugador
   MB.ganaXP = (n, x = 200, y = 300) => {
     if (MB.ensayo || !(n > 0)) return 0; n = Math.round(n); const antes = MB.nivel(); p.xp += n; if (jugando()) MB.texto(x, y, `+${n} XP`, "#d9c4ff", 17);
-    for (let q = antes + 1; q <= MB.nivel(); q++) { const m = MB.monedasDeNivel(q); p.banco += m; for (const k in MB.TRAJES) if (MB.TRAJES[k].nivel === q && !p.trajes.includes(k)) p.trajes.push(k); p.subidas.push({ n: q, monedas: m, premio: MB.PREMIOS[q] && !(q === 9 && p.obras.caribe >= 5) ? MB.PREMIOS[q] : "" }); if (jugando()) { MB.texto(200, 256, `¡NIVEL ${q}! +$${m}`, "#d9c4ff", 30); toca.mejora(); MB.chispas(200, 270, "#d9c4ff", 24, { tipo: "estrella", a0: 0, a1: 6.3, g: 60, v1: 200, vida: 1.2 }); } }
+    for (let q = antes + 1; q <= MB.nivel(); q++) { const m = MB.monedasDeNivel(q); p.banco += m; for (const k in MB.TRAJES) if (MB.TRAJES[k].nivel === q && !p.trajes.includes(k)) p.trajes.push(k); p.subidas.push({ n: q, monedas: m, premio: MB.PREMIOS[q] && !Object.values(MB.MARES).some(m => m.nivel === q && p.obras[m.desde || "caribe"] >= m.tras) ? MB.PREMIOS[q] : "" }); if (jugando()) { MB.texto(200, 256, `¡NIVEL ${q}! +$${m}`, "#d9c4ff", 30); toca.mejora(); MB.chispas(200, 270, "#d9c4ff", 24, { tipo: "estrella", a0: 0, a1: 6.3, g: 60, v1: 200, vida: 1.2 }); } }
     return n;
   };
   MB.xpDeMejora = n => 8 + Math.floor(n / 4) + (n % 10 === 0 ? 40 : 0);

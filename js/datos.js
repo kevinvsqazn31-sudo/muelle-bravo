@@ -51,7 +51,7 @@ MB.fuerza = (k, n) => n ? 1 + Math.floor(n / 12) + (n > 1 ? MB.ANIMALES[k].extra
 MB.trote = (k, n) => (105 + 165 * mezclaN(n)) * MB.ANIMALES[k].vel;
 for (const k in MB.ANIMALES) { const A = MB.ANIMALES[k]; MB.MEJORAS[k] = { etiqueta: A.tipo.toUpperCase(), animal: true, x: 360, y: 440, precio: A.precio, abrir: A.abrir, niveles: MB.GORROS.map(g => (A.nombre + " " + g).trim()), notas: MB.GORROS.map(() => A.don),
   datos: n => [["Aves que espanta por bandada", MB.fuerza(k, n), 11, ""], ["Velocidad", +(n ? MB.trote(k, n) / 60 : 0).toFixed(1), 7.7, " m/s"]] }; }
-MB.costeDe = (m, n) => n === 0 && m.abrir ? m.abrir : Math.round((18 + .75 * Math.pow(n, 1.62)) * m.precio * (MB.PRECIOS || 1) / 5) * 5; // lo que cuesta pasar del nivel n al siguiente
+MB.costeDe = (m, n) => n === 0 && m.abrir ? m.abrir : Math.round((18 + .75 * Math.pow(n, 1.62)) * (n > 55 ? 1 + .6 * (n - 55) / 45 : 1) * m.precio * (MB.PRECIOS || 1) / 5) * 5; // lo que cuesta pasar del nivel n al siguiente
 for (const k in MB.MEJORAS) { MB.MEJORAS[k].clave = k; MB.MEJORAS[k].max = MB.MAX; }
 MB.SIN_MEJORAS = () => ({ red: 1, bandeja: 1, botas: 1, ayudante: 0, gato: 0, perro: 0, mapache: 0, mono: 0, aguila: 0 });
 MB.tienda = () => [MB.MEJORAS.red, MB.MEJORAS.bandeja, MB.MEJORAS.botas, MB.MEJORAS.ayudante, MB.MEJORAS[(MB.p && MB.p.equipo[0]) || "gato"]]; // las cinco cajas del muelle
@@ -82,11 +82,53 @@ MB.MARES = {
     { nombre: "Ronco amarillo", corto: "RONCO", ciencia: "Haemulon sciurus", info: "Cuerpo amarillo, rayas azules y cola oscura.", precio: 5, raciones: 1, color: "#4f8fe0", claro: "#d3e6ff" },
     { nombre: "Biajaiba", corto: "BIAJAIBA", ciencia: "Lutjanus synagris", info: "Rosado, rayas amarillas y una mancha oscura en el costado.", precio: 5, raciones: 1, color: "#ee6d7c", claro: "#ffd5d6" },
     { nombre: "Dorado", corto: "DORADO", ciencia: "Coryphaena hippurus", info: "Cabeza alta, aleta a lo largo del lomo, verde azulado y oro. Es raro: da 3 raciones.", precio: 8, raciones: 3, color: "#2fa98c", claro: "#c9f5dc" }] },
-  mediterraneo: { clave: "mediterraneo", nombre: "Mar Mediterráneo", corto: "Mediterráneo", sufijo: "m", playa: "playa_med", ladron: "Gaviota", unLadron: "a la gaviota", ladronSe: "¡El gato la espantó!", ladronToca: "¡Gaviota! Tócala", tiburon: "Tintorera", puntos: 2, meta: 1.4, tras: 5, nivel: 9, peces: [ // se abre al ganar "tras" días en el Caribe
+  mediterraneo: { clave: "mediterraneo", nombre: "Mar Mediterráneo", corto: "Mediterráneo", sufijo: "m", playa: "playa_med", ladron: "Gaviota", unLadron: "a la gaviota", ladronSe: "¡El gato la espantó!", ladronToca: "¡Gaviota! Tócala", tiburon: "Tintorera", elTiburon: "la tintorera", puntos: 2, meta: 1.4, tras: 5, nivel: 9, peces: [ // se abre al ganar "tras" días en el Caribe
     { nombre: "Sardina", corto: "SARDINA", ciencia: "Sardina pilchardus", info: "Fina y plateada, con el lomo azul y puntos oscuros.", precio: 7, raciones: 1, color: "#5f9fc4", claro: "#d9f0ff" },
     { nombre: "Salmonete", corto: "SALMONETE", ciencia: "Mullus surmuletus", info: "Rojo con rayas amarillas y dos barbas para buscar comida.", precio: 9, raciones: 1, color: "#f06a3c", claro: "#ffdccb" },
     { nombre: "Sargo", corto: "SARGO", ciencia: "Diplodus sargus", info: "Alto y plateado, con rayas negras de arriba abajo.", precio: 8, raciones: 1, color: "#8a929c", claro: "#eef2f6" },
-    { nombre: "Atún rojo", corto: "ATÚN", ciencia: "Thunnus thynnus", info: "Muy grande y rápido, con el lomo azul oscuro. Es raro: da 3 raciones.", precio: 13, raciones: 3, color: "#c23a48", claro: "#ffd0d0" }] }
+    { nombre: "Atún rojo", corto: "ATÚN", ciencia: "Thunnus thynnus", info: "Muy grande y rápido, con el lomo azul oscuro. Es raro: da 3 raciones.", precio: 13, raciones: 3, color: "#c23a48", claro: "#ffd0d0" }] },
+  // "desde" y "tras": se abre al ganar esos días en ese mar, o al llegar a "nivel". "hoja": sus dibujos van en un archivo aparte que se carga cuando hace falta
+  rojo: { clave: "rojo", nombre: "Mar Rojo", corto: "Mar Rojo", sufijo: "_rojo", hoja: "piezas6", playa: "playa_rojo", temperatura: "calor", fondo: "claro", climas: { lluvia: { lluvia: true } }, anchos: [47, 45, 48, 62], banco: true, largo: 136, ladron: "Gaviota ojiblanca", unLadron: "a la gaviota", ladronSe: "¡El gato la espantó!", ladronToca: "¡Gaviota! Tócala", tiburon: "Tiburón martillo", elTiburon: "el martillo", puntos: 3, meta: 1.8, desde: "mediterraneo", tras: 10, nivel: 21, peces: [
+    { nombre: "Mero coral", corto: "MERO CORAL", ciencia: "Cephalopholis miniata", info: "Rojo vivo, lleno de puntitos azules.", precio: 10, raciones: 1, color: "#ea4a26", claro: "#ffd9cb" },
+    { nombre: "Emperador", corto: "EMPERADOR", ciencia: "Lethrinus nebulosus", info: "Dorado, con puntos celestes y tres rayas azules en la cara.", precio: 12, raciones: 1, color: "#c08d2c", claro: "#fbe8bd" },
+    { nombre: "Pez loro", pide: "Loro", corto: "PEZ LORO", ciencia: "Hipposcarus harid", info: "Verde y rosa, con las aletas azules y un pico como el de un loro.", precio: 9, raciones: 1, color: "#23a58e", claro: "#cbf5ea" },
+    { nombre: "Carite", corto: "CARITE", ciencia: "Scomberomorus commerson", info: "Muy largo y plateado, con rayas finas de arriba abajo. Es raro: da 3 raciones.", precio: 16, raciones: 3, color: "#4a6c98", claro: "#d8e6f8" }] },
+  // Los siete mares que se abren desde el nivel 31. Cada uno llega al ganar 10 días en el anterior
+  arabigo: { clave: "arabigo", nombre: "Mar Arábigo", corto: "Arábigo", sufijo: "_arabigo", hoja: "piezas7", playa: "playa_arabigo", temperatura: "calor", fondo: "claro", climas: { lluvia: { lluvia: true } }, anchos: [42, 53, 47, 61], banco: true, largo: 132, ladron: "Milano brahmán", unLadron: "al milano", ladronSe: "¡El gato lo espantó!", ladronToca: "¡Milano! Tócalo", tiburon: "Tiburón toro", elTiburon: "el tiburón toro", puntos: 4, meta: 2.1, desde: "rojo", tras: 10, nivel: 31, peces: [
+    { nombre: "Pámpano plateado", pide: "Pámpano", corto: "PÁMPANO", ciencia: "Pampus argenteus", info: "Alto y plateado, con las aletas como una flecha.", precio: 11, raciones: 1, color: "#8d9bb5", claro: "#eef2fa" },
+    { nombre: "Caballa de la India", pide: "Caballa", corto: "CABALLA", ciencia: "Rastrelliger kanagurta", info: "Azul verdosa, con rayas finas en el lomo y un punto negro.", precio: 12, raciones: 1, color: "#3c8fa6", claro: "#d2f2f5" },
+    { nombre: "Pargo malabar", pide: "Pargo", corto: "PARGO", ciencia: "Lutjanus malabaricus", info: "Rojo por todo el cuerpo, con la cabeza grande.", precio: 13, raciones: 1, color: "#d8362e", claro: "#ffd8d2" },
+    { nombre: "Atún aleta amarilla", pide: "Atún", corto: "ATÚN", ciencia: "Thunnus albacares", info: "Azul oscuro, con dos aletas amarillas muy largas. Es raro: da 3 raciones.", precio: 19, raciones: 3, color: "#1f4f9c", claro: "#fff0b0" }] },
+  coral: { clave: "coral", nombre: "Mar del Coral", corto: "Coral", sufijo: "_coral", hoja: "piezas8", playa: "playa_coral", temperatura: "calor", fondo: "claro", climas: { lluvia: { lluvia: true } }, anchos: [47, 56, 44, 61], banco: true, largo: 142, ladron: "Rabihorcado chico", unLadron: "al rabihorcado", ladronSe: "¡El gato lo espantó!", ladronToca: "¡Rabihorcado! Tócalo", tiburon: "Tiburón tigre", elTiburon: "el tiburón tigre", puntos: 5, meta: 2.3, desde: "arabigo", tras: 10, nivel: 41, peces: [
+    { nombre: "Pargo emperador", pide: "Pargo", corto: "PARGO", ciencia: "Lutjanus sebae", info: "Blanco, con tres bandas rojas muy anchas.", precio: 14, raciones: 1, color: "#c8322c", claro: "#ffdcd6" },
+    { nombre: "Fusilero", corto: "FUSILERO", ciencia: "Caesio cuning", info: "Azul brillante, con la cola y la parte de atrás amarillas.", precio: 13, raciones: 1, color: "#2f78cf", claro: "#fff2a8" },
+    { nombre: "Pez conejo", pide: "Conejo", corto: "PEZ CONEJO", ciencia: "Siganus doliatus", info: "Dibujos amarillos y dos bandas oscuras. Sus espinas tienen veneno.", precio: 15, raciones: 1, color: "#c9a62c", claro: "#fdf3c4" },
+    { nombre: "Jurel gigante", pide: "Jurel", corto: "JUREL", ciencia: "Caranx ignobilis", info: "Muy fuerte y plateado, con la frente alta. Es raro: da 3 raciones.", precio: 22, raciones: 3, color: "#5d6f86", claro: "#e3ebf5" }] },
+  japon: { clave: "japon", nombre: "Mar de Japón", corto: "Japón", sufijo: "_japon", hoja: "piezas9", playa: "playa_japon", temperatura: "templado", fondo: "claro", climas: { lluvia: { lluvia: true } }, anchos: [46, 57, 48, 63], banco: true, largo: 138, ladron: "Gaviota de cola negra", unLadron: "a la gaviota", ladronSe: "¡El gato la espantó!", ladronToca: "¡Gaviota! Tócala", tiburon: "Marrajo", elTiburon: "el marrajo", puntos: 6, meta: 2.7, desde: "coral", tras: 10, nivel: 51, peces: [
+    { nombre: "Besugo japonés", pide: "Besugo", corto: "BESUGO", ciencia: "Pagrus major", info: "Rosa, con puntitos azules que brillan. En Japón lo llaman madai.", precio: 17, raciones: 1, color: "#e8687a", claro: "#ffdfe2" },
+    { nombre: "Jurel japonés", pide: "Jurel", corto: "JUREL", ciencia: "Trachurus japonicus", info: "Fino, con el lomo verde y una línea dura en el costado. En Japón lo llaman aji.", precio: 15, raciones: 1, color: "#6f8f45", claro: "#eaf4cf" },
+    { nombre: "Lenguado japonés", pide: "Lenguado", corto: "LENGUADO", ciencia: "Paralichthys olivaceus", info: "Plano y marrón. Tiene los dos ojos en el mismo lado. En Japón lo llaman hirame.", precio: 18, raciones: 1, color: "#8a6234", claro: "#f3e0c4" },
+    { nombre: "Seriola japonesa", pide: "Seriola", corto: "SERIOLA", ciencia: "Seriola quinqueradiata", info: "Azul, con una raya amarilla de punta a punta. En Japón la llaman buri. Es raro: da 3 raciones.", precio: 25, raciones: 3, color: "#2c66a8", claro: "#fdf0a4" }] },
+  bering: { clave: "bering", nombre: "Mar de Bering", corto: "Bering", sufijo: "_bering", hoja: "piezas10", playa: "playa_bering", temperatura: "frio", fondo: "oscuro", climas: { lluvia: { nieve: true, nombre: "Nevada", frase: "Cuando nieva salen más peces grandes." } }, anchos: [56, 58, 58, 60], banco: true, largo: 126, ladron: "Frailecillo coletudo", unLadron: "al frailecillo", ladronSe: "¡El gato lo espantó!", ladronToca: "¡Frailecillo! Tócalo", tiburon: "Tiburón salmón", elTiburon: "el tiburón salmón", puntos: 7, meta: 3.05, desde: "japon", tras: 10, nivel: 61, peces: [
+    { nombre: "Salmón rojo", pide: "Salmón", corto: "SALMÓN", ciencia: "Oncorhynchus nerka", info: "Se pone rojo, con la cabeza verde, cuando vuelve al río donde nació.", precio: 20, raciones: 1, color: "#d42a2a", claro: "#d9f0c8" },
+    { nombre: "Abadejo de Alaska", pide: "Abadejo", corto: "ABADEJO", ciencia: "Gadus chalcogrammus", info: "Con manchas marrones y tres aletas en el lomo.", precio: 17, raciones: 1, color: "#a08a4c", claro: "#f6efd2" },
+    { nombre: "Bacalao negro", pide: "Bacalao", corto: "BACALAO", ciencia: "Anoplopoma fimbria", info: "Oscuro y alargado. Vive muy hondo.", precio: 19, raciones: 1, color: "#3a4658", claro: "#d5deea" },
+    { nombre: "Fletán del Pacífico", pide: "Fletán", corto: "FLETÁN", ciencia: "Hippoglossus stenolepis", info: "Plano y enorme: puede medir más que una persona. Es raro: da 3 raciones.", precio: 29, raciones: 3, color: "#7d5c34", claro: "#f0dfc3" }] },
+  barents: { clave: "barents", nombre: "Mar de Barents", corto: "Barents", sufijo: "_barents", hoja: "piezas11", playa: "playa_barents", temperatura: "frio", fondo: "claro", climas: { lluvia: { nieve: true, nombre: "Nevada", frase: "Cuando nieva salen más peces grandes." } }, anchos: [52, 58, 46, 64], banco: true, largo: 150, ladron: "Págalo grande", unLadron: "al págalo", ladronSe: "¡El gato lo espantó!", ladronToca: "¡Págalo! Tócalo", tiburon: "Tiburón de Groenlandia", elTiburon: "el tiburón de Groenlandia", puntos: 8, meta: 3.35, desde: "bering", tras: 10, nivel: 71, peces: [
+    { nombre: "Eglefino", corto: "EGLEFINO", ciencia: "Melanogrammus aeglefinus", info: "Gris y plateado, con una mancha negra en el costado.", precio: 21, raciones: 1, color: "#77728f", claro: "#e9e7f4" },
+    { nombre: "Capelán", corto: "CAPELÁN", ciencia: "Mallotus villosus", info: "Pequeño y verde. Es la comida de muchos animales del norte.", precio: 19, raciones: 1, color: "#3f9b52", claro: "#d8f5d6" },
+    { nombre: "Gallineta nórdica", pide: "Gallineta", corto: "GALLINETA", ciencia: "Sebastes norvegicus", info: "Naranja y roja, con espinas en el lomo y ojos grandes.", precio: 23, raciones: 1, color: "#ec5a34", claro: "#ffdccd" },
+    { nombre: "Bacalao", corto: "BACALAO", ciencia: "Gadus morhua", info: "Dorado con puntos, una raya clara y una barba en la barbilla. Es raro: da 3 raciones.", precio: 32, raciones: 3, color: "#b08a35", claro: "#f9ecc4" }] },
+  norte: { clave: "norte", nombre: "Mar del Norte", corto: "Norte", sufijo: "_norte", hoja: "piezas12", playa: "playa_norte", temperatura: "templado", fondo: "claro", climas: { lluvia: { lluvia: true } }, anchos: [58, 46, 58, 68], banco: true, largo: 150, ladron: "Gaviota argéntea", unLadron: "a la gaviota", ladronSe: "¡El gato la espantó!", ladronToca: "¡Gaviota! Tócala", tiburon: "Cazón", elTiburon: "el cazón", puntos: 9, meta: 3.75, desde: "barents", tras: 10, nivel: 81, peces: [
+    { nombre: "Arenque", corto: "ARENQUE", ciencia: "Clupea harengus", info: "Plateado, con el lomo azul. Nada en bancos enormes.", precio: 22, raciones: 1, color: "#4a7fc0", claro: "#dcebfb" },
+    { nombre: "Solla", corto: "SOLLA", ciencia: "Pleuronectes platessa", info: "Plana, con puntos naranjas muy vivos.", precio: 24, raciones: 1, color: "#c4702a", claro: "#fde0c4" },
+    { nombre: "Caballa", corto: "CABALLA", ciencia: "Scomber scombrus", info: "Verde y azul, con rayas oscuras como las de un tigre.", precio: 24, raciones: 1, color: "#1f8f8a", claro: "#cdf3ee" },
+    { nombre: "Maruca", corto: "MARUCA", ciencia: "Molva molva", info: "Larga como una anguila, con una barba en la barbilla. Es raro: da 3 raciones.", precio: 36, raciones: 3, color: "#8f6c3c", claro: "#f3e4c8" }] },
+  antartida: { clave: "antartida", nombre: "Mar de Weddell", corto: "Antártida", sufijo: "_antartida", hoja: "piezas13", playa: "playa_antartida", temperatura: "frio", fondo: "claro", climas: { lluvia: { nieve: true, nombre: "Nevada", frase: "Cuando nieva salen más peces grandes." } }, anchos: [58, 55, 51, 66], banco: true, largo: 156, ladron: "Petrel gigante", unLadron: "al petrel", ladronSe: "¡El gato lo espantó!", ladronToca: "¡Petrel! Tócalo", tiburon: "Orca", elTiburon: "la orca", cazador: "otro cazador, que esta vez no es un tiburón", rompe: "¡La orca rompió la red!", puntos: 10, meta: 4.1, desde: "norte", tras: 10, nivel: 91, peces: [
+    { nombre: "Draco rayado", pide: "Draco", corto: "DRACO", ciencia: "Champsocephalus gunnari", info: "Casi transparente, con rayas oscuras y el morro largo.", precio: 25, raciones: 1, color: "#7f93b4", claro: "#edf3fc" },
+    { nombre: "Nototenia jaspeada", pide: "Nototenia", corto: "NOTOTENIA", ciencia: "Notothenia rossii", info: "Amarilla y marrón, con dibujos como los del mármol.", precio: 26, raciones: 1, color: "#a8862e", claro: "#f8edc6" },
+    { nombre: "Austrobacalao esmeralda", pide: "Esmeralda", corto: "ESMERALDA", ciencia: "Trematomus bernacchii", info: "Rosa y verde, con manchas oscuras. Vive bajo el hielo.", precio: 27, raciones: 1, color: "#3f9a78", claro: "#fbdfe0" },
+    { nombre: "Austromerluza", pide: "Merluza", corto: "AUSTROMERLUZA", ciencia: "Dissostichus mawsoni", info: "El pez más grande de la Antártida entre los que se pescan. Es raro: da 3 raciones.", precio: 41, raciones: 3, color: "#5b5a70", claro: "#e4e3ee" }] }
 };
 MB.enMar = (clave, f) => { const a = MB.marVista; MB.marVista = clave; try { return f(); } finally { MB.marVista = a; } }; // para dibujar cosas de otro mar sin irse de este
 MB.mar = () => MB.MARES[MB.marVista || (MB.p && MB.p.mar) || "caribe"];
@@ -126,7 +168,7 @@ MB.retoDelDia = d => d < 3 ? null : d === 3 ? "furia" : d === 5 ? "dos" : d % 20
 // Puntos: no se gastan. Suben tu rango y marcan tu récord
 MB.RANGOS = [[0, "Grumete"], [15000, "Pescador"], [50000, "Patrón"], [120000, "Capitán"], [250000, "Almirante"], [500000, "Leyenda del mar"], [1200000, "Guardián del océano"], [3000000, "Tridente de plata"], [7000000, "Tridente de oro"], [15000000, "Neptuno"]];
 MB.rango = n => { let i = 0; while (MB.RANGOS[i + 1] && n >= MB.RANGOS[i + 1][0]) i++; const a = MB.RANGOS[i], b = MB.RANGOS[i + 1]; return { i, nombre: a[1], sigue: b ? b[1] : "", falta: b ? b[0] - n : 0, k: b ? (n - a[0]) / (b[0] - a[0]) : 1 }; };
-MB.abierto = k => !MB.MARES[k].tras || MB.p.obras.caribe >= MB.MARES[k].tras || MB.nivelDe(MB.p.xp).n >= MB.MARES[k].nivel;
+MB.abierto = k => !MB.MARES[k].tras || MB.p.obras[MB.MARES[k].desde || "caribe"] >= MB.MARES[k].tras || MB.nivelDe(MB.p.xp).n >= MB.MARES[k].nivel;
 // Dónde puede caer la red: no encima de las pasarelas ni de la barca
 MB.techo = 84; // por encima está el marcador: ahí no salen avisos
 MB.campo = { x0: 0, x1: MB.W }; // hasta dónde llega el mar con peces: en una tableta y en el puerto gigante es más ancho
@@ -135,13 +177,15 @@ MB.ponCampo = () => { const g = MB.p.puerto; MB.campo.x0 = Math.min(0, MB.visto.
 MB.agua = (x, y) => { const o = MB.obras(), d = o >= 4 && y > 128 ? 292 : o >= 2 && y > 176 ? 300 : o >= 1 && y > 190 ? 326 : 370, i = o >= 8 && y > 150 ? 104 : o >= 7 && y > 200 ? 84 : 30; return { x: Math.max(i, Math.min(d, x)), y: Math.max(96, Math.min(MB.ORILLA - 36, y)) }; };
 
 MB.metaDelDia = d => Math.round((d <= 5 ? 130 + 70 * (d - 1) : d <= 10 ? 410 + 18 * (d - 5) : 500 + Math.min(480, 4 * (d - 10))) * MB.mar().meta / 10) * 10;
+// Si pierdes el mismo día varias veces, el pueblo ayuda: desde la segunda, la meta baja un 10 % cada vez (hasta un 40 %) y no hay viento ni niebla
+MB.AYUDA = { desde: 2, baja: .1, tope: .4 };
 MB.TRUCOS = ["Ronda donde sueles lanzar", "Ahora hace fintas", "Ahora da acelerones", "Se adelanta a tu lanzamiento", "Ahora hace doble finta"];
 
 // ---- Nivel de jugador: la XP sale de mejorar, ganar días, misiones y jefes. Cada nivel da monedas y, a veces, algo nuevo
 MB.xpPara = n => n <= 25 ? 80 + 32 * n : 880 + 14 * (n - 25);
 MB.nivelDe = xp => { let n = 1, q = xp || 0; while (n < 200 && q >= MB.xpPara(n)) { q -= MB.xpPara(n); n++; } return { n, tiene: Math.floor(q), pide: MB.xpPara(n), k: q / MB.xpPara(n) }; };
-MB.PREMIOS = { 2: "Modo Reto del día", 3: "Modo Pesca tranquila", 4: "Ancla, el perro", 5: "Barriles con sorpresa en el mar", 6: "Modo Ataque de aves", 8: "Modo Sin fin", 9: "Mar Mediterráneo", 10: "Pillo, el mapache", 12: "Clientes de oro: pagan el triple", 15: "Coco, el mono", 18: "Barril de hielo: frena al tiburón", 20: "Dos animales a la vez", 25: "Brisa, el águila", 30: "Modo Torneo de jefes",
-  35: "Barril de botas: corres más", 40: "Traje Marea", 50: "Cofres con el doble dentro", 60: "Barril de oro: pagan el doble", 70: "Traje Coral", 80: "Tres animales a la vez", 90: "Cofres con el triple dentro", 100: "Puerto gigante, traje Leyenda y tu estatua de oro" };
+MB.PREMIOS = { 2: "Modo Reto del día", 3: "Modo Pesca tranquila", 4: "Ancla, el perro", 5: "Barriles con sorpresa en el mar", 6: "Modo Ataque de aves", 8: "Modo Sin fin", 9: "Mar Mediterráneo", 10: "Pillo, el mapache", 12: "Clientes de oro: pagan el triple", 15: "Coco, el mono", 18: "Barril de hielo: frena al tiburón", 20: "Dos animales a la vez", 21: "Mar Rojo", 25: "Brisa, el águila", 30: "Modo Torneo de jefes",
+  31: "Mar Arábigo", 35: "Barril de botas: corres más", 40: "Traje Marea", 41: "Mar del Coral", 50: "Cofres con el doble dentro", 51: "Mar de Japón", 60: "Barril de oro: pagan el doble", 61: "Mar de Bering", 70: "Traje Coral", 71: "Mar de Barents", 80: "Tres animales a la vez", 81: "Mar del Norte", 90: "Cofres con el triple dentro", 91: "La Antártida", 100: "Puerto gigante, traje Leyenda y tu estatua de oro" };
 MB.DOS_ANIMALES = 20; MB.TRES_ANIMALES = 80; MB.caben = n => n >= MB.TRES_ANIMALES ? 3 : n >= MB.DOS_ANIMALES ? 2 : 1;
 MB.monedasDeNivel = n => 20 + 10 * n;
 
@@ -179,7 +223,7 @@ MB.ADORNOS = {
 MB.CLIMAS = {
   sol: { nombre: "Sol", frase: "" },
   lluvia: { nombre: "Lluvia", frase: "Con la lluvia salen más peces grandes.", oro: .15 },
-  viento: { nombre: "Viento", frase: "El viento empuja la red. Puntos ×1,5.", puntos: 1.5, empuja: 30 },
+  viento: { nombre: "Viento", frase: "El viento empuja la red. Puntos ×1,5.", puntos: 1.5, empuja: 18 },
   noche: { nombre: "Noche de luna", frase: "De noche salen más peces raros.", raro: 2.2 },
   niebla: { nombre: "Niebla", frase: "Cuesta ver al tiburón. Puntos ×1,5.", puntos: 1.5 },
   fiesta: { nombre: "Día de fiesta", frase: "¡Hoy los clientes pagan la mitad más!", paga: 1.5 }
@@ -190,7 +234,7 @@ MB.LOGROS = {
   peces: { nombre: "Manos de red", que: "Peces pescados", metas: [100, 2000, 15000] }, llena: { nombre: "Hasta arriba", que: "Redes llenas", metas: [5, 100, 600] },
   clientes: { nombre: "Buen servicio", que: "Clientes servidos", metas: [50, 1000, 6000] }, vip: { nombre: "Trato de oro", que: "Clientes de oro servidos", metas: [3, 40, 200] },
   estrellas: { nombre: "Día redondo", que: "Días con tres estrellas", metas: [5, 60, 250] }, seguidos: { nombre: "Imparable", que: "Días ganados seguidos", metas: [5, 15, 40] },
-  dias: { nombre: "Vida de puerto", que: "Días ganados", metas: [5, 100, 365] }, muelle: { nombre: "Dos muelles", que: "Obras entre los dos mares", metas: [5, 40, 200] },
+  dias: { nombre: "Vida de puerto", que: "Días ganados", metas: [5, 100, 365] }, muelle: { nombre: "Muelles del mundo", que: "Obras en todos tus muelles", metas: [5, 40, 200] },
   escapes: { nombre: "Más listo que él", que: "Veces que escapas del tiburón", metas: [10, 200, 1500] }, aves: { nombre: "Muelle sin ladrones", que: "Aves espantadas", metas: [25, 500, 4000] },
   jefes: { nombre: "Contra gigantes", que: "Jefes vencidos", metas: [1, 10, 40] }, torneo: { nombre: "Rey del torneo", que: "Jefes en un torneo", metas: [3, 6, 10] },
   barriles: { nombre: "¿Qué habrá dentro?", que: "Barriles pescados", metas: [5, 80, 400] }, raros: { nombre: "Ojo de experto", que: "Peces raros distintos", metas: [1, 4, 8] },
@@ -226,6 +270,46 @@ MB.MARES.mediterraneo.raros = [
   { nombre: "Pez espada", ciencia: "Xiphias gladius", talla: "Suele medir 3 m", info: "Usa la espada contra calamares y otros animales que caza." },
   { nombre: "Pez luna", ciencia: "Mola mola", talla: "Llega a 3,3 m", info: "Es de los peces más pesados del mundo: hasta 2.300 kilos. Come medusas y otros animales." },
   { nombre: "Caballito de mar", ciencia: "Hippocampus guttulatus", talla: "Llega a 21 cm", info: "Vive entre las plantas del mar. El papá lleva los huevos en una bolsa hasta que nacen." }];
-MB.AVES = [{ clave: "caribe", nombre: "Pelícano" }, { clave: "mediterraneo", nombre: "Gaviota" }];
-MB.PAGINAS = { caribe: "Peces del Caribe", mediterraneo: "Peces del Mediterráneo", aves: "Aves y jefes", animales: "Tu equipo" };
+MB.MARES.rojo.raros = [
+  { nombre: "Pez fuego", ciencia: "Pterois miles", talla: "Llega a 43 cm", info: "Este sí vive aquí: es su casa. Sus espinas tienen veneno. ¡No se toca!" },
+  { nombre: "Pez napoleón", ciencia: "Cheilinus undulatus", talla: "Llega a 2,3 m", info: "Tiene un bulto en la frente. Está en peligro: se devuelve siempre al mar." },
+  { nombre: "Pez mariposa", ciencia: "Chaetodon semilarvatus", talla: "Llega a 23 cm", info: "Solo vive en el Mar Rojo y en el golfo de Adén. Muchas veces nada en pareja." },
+  { nombre: "Raya de puntos azules", ciencia: "Taeniura lymma", talla: "Llega a 35 cm de ancho", info: "Descansa en la arena, junto al coral. El azul avisa: su cola tiene un aguijón." }];
+MB.MARES.arabigo.raros = [
+  { nombre: "Cirujano azul claro", ciencia: "Acanthurus leucosternon", talla: "Llega a 54 cm", info: "Azul claro con la cara negra. Vive en el arrecife y tiene una espina afilada junto a la cola." },
+  { nombre: "Ángel emperador", ciencia: "Pomacanthus imperator", talla: "Llega a 40 cm", info: "De joven tiene círculos blancos y azules. De mayor cambia a rayas amarillas." },
+  { nombre: "Pez cofre amarillo", ciencia: "Ostracion cubicum", talla: "Llega a 45 cm", info: "Tiene forma de caja. Su cuerpo es duro y nada moviendo las aletas pequeñas." },
+  { nombre: "Tiburón ballena", ciencia: "Rhincodon typus", talla: "Puede pasar de 17 m", info: "Es el pez más grande del mundo y es tranquilo: come animales diminutos. Está en peligro: se devuelve siempre al mar." }];
+MB.MARES.coral.raros = [
+  { nombre: "Pez payaso", ciencia: "Amphiprion percula", talla: "Llega a 11 cm", info: "Vive entre los brazos de una anémona, que lo protege." },
+  { nombre: "Cirujano azul", ciencia: "Paracanthurus hepatus", talla: "Llega a 31 cm", info: "Azul muy vivo con la cola amarilla. Se esconde entre las ramas del coral." },
+  { nombre: "Pez mandarín", ciencia: "Synchiropus splendidus", talla: "Llega a 7 cm", info: "Muy pequeño y con dibujos de muchos colores. Sale al caer la tarde." },
+  { nombre: "Manta de arrecife", ciencia: "Mobula alfredi", talla: "Llega a 4,5 m de ancho", info: "Parece volar bajo el agua. Quedan pocas: se devuelve siempre al mar." }];
+MB.MARES.japon.raros = [
+  { nombre: "Pez globo tigre", ciencia: "Takifugu rubripes", talla: "Llega a 80 cm", info: "Se hincha cuando se asusta. Tiene un veneno muy fuerte. ¡No se toca!" },
+  { nombre: "Pez piña", ciencia: "Monocentris japonica", talla: "Llega a 17 cm", info: "Tiene escamas duras como una piña y dos luces pequeñas junto a la boca." },
+  { nombre: "Rubio japonés", ciencia: "Chelidonichthys spinosus", talla: "Llega a 40 cm", info: "Abre unas aletas azules como alas y camina por el fondo." },
+  { nombre: "Pez remo", ciencia: "Regalecus russellii", talla: "Llega a 8 m", info: "Largo como una cinta de plata. Vive muy hondo y casi nunca se ve." }];
+MB.MARES.bering.raros = [
+  { nombre: "Salmón real", ciencia: "Oncorhynchus tshawytscha", talla: "Llega a 1,5 m", info: "Es el salmón más grande del Pacífico. Nace en el río, crece en el mar y vuelve al río." },
+  { nombre: "Lorcha de Atka", ciencia: "Pleurogrammus monopterygius", talla: "Llega a 56 cm", info: "Amarilla con bandas negras. El macho cuida los huevos." },
+  { nombre: "Pez ventosa liso", ciencia: "Aptocyclus ventricosus", talla: "Llega a 41 cm", info: "Redondo como una pelota. Se pega a las rocas con una ventosa que tiene en la barriga." },
+  { nombre: "Raya de las Aleutianas", ciencia: "Bathyraja aleutica", talla: "Llega a 1,6 m", info: "Vive en el fondo, en agua muy fría. Pone huevos con forma de bolsita." }];
+MB.MARES.barents.raros = [
+  { nombre: "Pez lobo moteado", ciencia: "Anarhichas minor", talla: "Llega a 1,8 m", info: "Tiene dientes fuertes para romper erizos, cangrejos y conchas." },
+  { nombre: "Quimera", ciencia: "Chimaera monstrosa", talla: "Llega a 1,5 m", info: "Es pariente de los tiburones. Tiene ojos verdes y cola de rata." },
+  { nombre: "Bacalao polar", ciencia: "Boreogadus saida", talla: "Llega a 40 cm", info: "Vive cerca del hielo del Ártico. Es la comida de focas y aves." },
+  { nombre: "Fletán negro", ciencia: "Reinhardtius hippoglossoides", talla: "Llega a 1,3 m", info: "Es plano, pero oscuro por los dos lados. Vive a más de 500 metros de hondo." }];
+MB.MARES.norte.raros = [
+  { nombre: "Rape", ciencia: "Lophius piscatorius", talla: "Llega a 2 m", info: "Se esconde en el fondo y mueve una caña que tiene en la cabeza para atraer a los peces." },
+  { nombre: "Lumpo", ciencia: "Cyclopterus lumpus", talla: "Llega a 61 cm", info: "Tiene bultos en vez de escamas y una ventosa para pegarse a las rocas." },
+  { nombre: "Dragoncillo", ciencia: "Callionymus lyra", talla: "Llega a 30 cm", info: "El macho tiene rayas azules y amarillas y una aleta como una vela." },
+  { nombre: "Raya de clavos", ciencia: "Raja clavata", talla: "Llega a 1,4 m", info: "Tiene espinas en el lomo que parecen clavos." }];
+MB.MARES.antartida.raros = [
+  { nombre: "Draco de aleta negra", ciencia: "Chaenocephalus aceratus", talla: "Llega a 72 cm", info: "Tiene el morro largo como el de un cocodrilo. Quedan pocos: se devuelve al mar." },
+  { nombre: "Dragón antártico", ciencia: "Gymnodraco acuticeps", talla: "Llega a 38 cm", info: "Lleva los dientes por fuera, como un dragón pequeño." },
+  { nombre: "Pez plata antártico", ciencia: "Pleuragramma antarctica", talla: "Llega a 26 cm", info: "Nada en grandes bancos. Lo comen pingüinos, focas y ballenas." },
+  { nombre: "Pez linterna antártico", ciencia: "Electrona antarctica", talla: "Llega a 11 cm", info: "Tiene puntos de luz en el cuerpo. De noche sube hacia la superficie." }];
+MB.AVES = [{ clave: "caribe", nombre: "Pelícano" }, { clave: "mediterraneo", nombre: "Gaviota" }, { clave: "rojo", nombre: "Gaviota ojiblanca" }, ...Object.values(MB.MARES).slice(3).map(m => ({ clave: m.clave, nombre: m.ladron }))];
+MB.PAGINAS = { caribe: "Peces del Caribe", mediterraneo: "Peces del Mediterráneo", rojo: "Peces del Mar Rojo", arabigo: "Peces del Mar Arábigo", coral: "Peces del Mar del Coral", japon: "Peces del Mar de Japón", bering: "Peces del Mar de Bering", barents: "Peces del Mar de Barents", norte: "Peces del Mar del Norte", antartida: "Peces de la Antártida", aves: "Aves y jefes", animales: "Tu equipo" };
 })();

@@ -27,7 +27,8 @@
 
   // ---- El tiempo que hace. Se repite cada once días; los días de jefe hace sol
   MB.climaDelDia = d => { const r = MB.retoDelDia(d); return d < 4 || r === "tiburon" || r === "reina" || r === "ambos" ? "sol" : ["lluvia", "sol", "viento", "sol", "noche", "sol", "sol", "niebla", "fiesta", "sol", "sol"][(d - 4) % 11]; };
-  MB.clima = () => MB.CLIMAS[p.clima] || MB.CLIMAS.sol;
+  MB.climaEn = k => ({ ...(MB.CLIMAS[k] || MB.CLIMAS.sol), ...((MB.mar().climas || {})[k] || {}) }); // en un mar frío la lluvia es nieve
+  MB.clima = () => MB.climaEn(p.clima);
 
   // ---- Torneo: un jefe detrás de otro contra el reloj. Vencer a uno da más tiempo
   MB.jefeTorneo = n => { const tipo = n % 2 ? "reina" : "tiburon", v = (tipo === "reina" ? 9 : 6) + Math.min(20, Math.floor(n * 1.5)); p.jefe = { tipo, vida: v, max: v, fin: false, t: 0, pausa: 0 }; p.aves = []; p.ola = { espera: 1, n: 0 }; const s = p.tib; Object.assign(s, { jefe: tipo === "tiburon", huye: 0, x: 320, y: 160, descanso: 1.5, aviso: 0, loco: 0, furia: Math.min(.8, .1 + n * .08) }); };
@@ -39,7 +40,7 @@
   // ---- Medallas: miran cuentas que nunca bajan. Se dan solas al llegar
   const suma = o => Object.values(o).reduce((a, b) => a + b, 0), C = k => p.cuentas[k] || 0;
   MB.valorLogro = k => ({ nivel: () => MB.nivel(), taller: () => suma(p.mejoras) - 3, raros: () => Object.keys(p.coleccion.raros).length, record: () => p.record, aguante: () => Math.floor(p.records.sinfin), mesa: () => p.records.aves, torneo: () => p.records.torneo, muelle: () => suma(p.obras) }[k] || (() => C(k)))();
-  MB.siembraCuentas = () => { const c = p.cuentas; c.peces = c.peces || p.albumes.caribe.concat(p.albumes.mediterraneo).reduce((a, b) => a + b, 0); c.aves = c.aves || suma(p.coleccion.aves); c.jefes = c.jefes || suma(p.coleccion.jefes); }; // para quien ya jugaba
+  MB.siembraCuentas = () => { const c = p.cuentas; c.peces = c.peces || Object.values(p.albumes).flat().reduce((a, b) => a + b, 0); c.aves = c.aves || suma(p.coleccion.aves); c.jefes = c.jefes || suma(p.coleccion.jefes); }; // para quien ya jugaba
   MB.miraLogros = () => {
     if (MB.ensayo) return; for (const k in MB.LOGROS) { const L = MB.LOGROS[k], v = MB.valorLogro(k); let n = p.medallas[k] || 0;
       while (n < 3 && v >= L.metas[n]) { n++; p.medallas[k] = n; const q = MB.PREMIO_MEDALLA[n - 1]; p.banco += q.monedas; p.porVer.medallas.push({ k, n }); if (p.modo === "juega") { texto(200, 204, `¡Medalla de ${q.nombre}! ${L.nombre}`, q.color, 20); toca.gracias(); } MB.ganaXP(q.xp, 200, 180); } }

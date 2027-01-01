@@ -34,7 +34,9 @@ MB.ropa = (() => {
     const fondo = tiempo.fondo || (tiempo.nieve ? "claro" : tiempo.lluvia ? "oscuro" : "") || mar.fondo || (T === "calor" || T === "frio" ? "claro" : "oscuro");
     const tonos = fondo === "claro" ? "oscuros" : "vivos"; return { conjunto, tonos, colores: { ...CONJUNTOS[conjunto][tonos], ...mar.ropa } };
   }
-  const actual = () => elige(MB.mar(), MB.clima ? MB.clima() : {});
+  // Un mar puede decir cómo se viste en cada tiempo: climas: { lluvia: { lluvia: true } }
+  const tiempoEn = (mar, k) => ({ ...(MB.CLIMAS[k] || {}), ...((mar.climas || {})[k] || {}) });
+  const actual = () => elige(MB.mar(), tiempoEn(MB.mar(), MB.p.clima));
   // Las piezas de dibujo ya teñidas: cuerpo, brazo y pierna. Se guardan; solo se tiñe la primera vez
   const hechas = new Map();
   function piezas(r, nivelBotas = 0) {
@@ -44,5 +46,5 @@ MB.ropa = (() => {
     if (hechas.size > 60) hechas.clear(); hechas.set(k, q); return q;
   }
   const deFabrica = () => Object.fromEntries(Object.values(CONJUNTOS).map(c => [c.dibujo, { ...FIJOS, ...c[c.fabrica] }]));
-  return { CONJUNTOS, BOTAS, elige, actual, piezas, deFabrica, lejos };
+  return { CONJUNTOS, BOTAS, elige, tiempoEn, actual, piezas, deFabrica, lejos };
 })();
